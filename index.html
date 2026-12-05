@@ -180,6 +180,7 @@
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="platformFilters">
             <button data-platform="all" class="platform-pill shrink-0 px-4 py-2 rounded-xl text-sm font-semibold bg-blue-700 text-white shadow-sm transition-all">Tất cả</button>
             <button data-platform="Facebook" class="platform-pill shrink-0 px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:border-blue-400 shadow-sm transition-all">Facebook</button>
+            <button data-platform="Locket Gold" class="platform-pill shrink-0 px-4 py-2 rounded-xl text-sm font-medium bg-white text-amber-700 border border-amber-300 hover:border-amber-500 shadow-sm transition-all">👑 Locket Gold</button>
             <button data-platform="TikTok" class="platform-pill shrink-0 px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:border-blue-400 shadow-sm transition-all">TikTok</button>
             <button data-platform="Trung gian & Game" class="platform-pill shrink-0 px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:border-blue-400 shadow-sm transition-all">Trung gian & Game</button>
             <button data-platform="Mở khóa & Hỗ trợ" class="platform-pill shrink-0 px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:border-blue-400 shadow-sm transition-all">Mở khóa & Hỗ trợ</button>
@@ -228,7 +229,7 @@
 
           <div>
             <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Link bài viết / Kênh / Tài khoản</label>
-            <input id="calcLink" type="url" required placeholder="https://www.facebook.com/... hoặc link TikTok..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+            <input id="calcLink" type="text" required placeholder="Dán link Facebook/TikTok hoặc Username/Email Locket..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
           </div>
 
           <div class="space-y-2">
@@ -485,6 +486,14 @@
           <h3 class="font-bold text-white">Hỗ trợ 24/7</h3>
           <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">Liên hệ trực tiếp Zalo <b class="text-white">0982960774</b> hoặc IG / TikTok <b class="text-white">im.dwn_</b> để được tư vấn nhanh nhất.</p>
         </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="font-bold text-amber-300 text-sm">👑 Hướng dẫn cài cấu hình Locket Gold (DNS) cho iPhone</div>
+          <div class="text-xs text-slate-400 mt-0.5">Xem chi tiết 6 bước cài đặt hồ sơ và bật tin cậy chứng nhận sau khi nhận link DNS.</div>
+        </div>
+        <button id="openLocketGuideFromFaqBtn" type="button" class="shrink-0 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Xem hướng dẫn DNS</button>
       </div>
 
       <div class="rounded-2xl bg-slate-900 border border-slate-800 divide-y divide-slate-800" id="faqAccordion">
@@ -886,7 +895,7 @@
       <form id="modalOrderForm" class="space-y-4">
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1.5">Link cần xử lý / tăng tương tác</label>
-          <input id="modalLinkInput" type="url" required placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          <input id="modalLinkInput" type="text" required placeholder="Dán link bài viết hoặc Username/Email Locket..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-1.5">Ghi chú / Nội dung bình luận (tùy chọn)</label>
@@ -1008,6 +1017,51 @@
     </div>
   </div>
 
+  <!-- Floating Mini AI Assistant -->
+  <button id="openAiChatBtn" type="button" class="fixed bottom-16 right-4 z-30 flex items-center gap-2 px-3.5 py-2 rounded-full bg-gradient-to-r from-blue-700 to-indigo-700 hover:from-blue-600 hover:to-indigo-600 text-white text-xs font-bold shadow-xl shadow-blue-700/30 transition-all" title="Trợ lý AI tư vấn 24/7">
+    <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+    <span>🤖 Trợ lý Chủ tịch Gia Huy</span>
+  </button>
+
+  <div id="aiChatWindow" class="hidden fixed bottom-28 right-4 z-50 w-[90vw] max-w-sm rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden flex flex-col animate-slide-in" style="max-height: 72vh;">
+    <div class="p-4 bg-gradient-to-r from-slate-900 via-blue-950 to-blue-800 text-white flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-base">🤖</div>
+        <div>
+          <div class="font-bold text-sm leading-tight">Trợ lý của Chủ tịch Gia Huy</div>
+          <div class="text-[11px] text-cyan-300 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Trực tuyến 24/7</div>
+        </div>
+      </div>
+      <button id="closeAiChatBtn" type="button" class="p-1.5 rounded-full hover:bg-white/15 text-slate-200">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <div id="aiChatMessages" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-slate-50 text-xs text-slate-800" style="min-height: 240px;">
+      <div class="flex gap-2">
+        <div class="w-6 h-6 rounded-full bg-blue-700 text-white flex items-center justify-center shrink-0 text-[11px]">🤖</div>
+        <div class="p-3 rounded-2xl rounded-tl-none bg-white border border-slate-200 shadow-xs space-y-1.5 leading-relaxed">
+          <div>Xin chào quý khách! Em là <b>Trợ lý AI riêng của Chủ tịch Gia Huy</b>. Em nắm rõ toàn bộ bảng giá, trạng thái tài khoản/ví của quý khách, quy trình nạp QR, Locket Gold, sự kiện Tài Xỉu/Vòng quay và Vượt link. Quý khách cần em hỗ trợ gì ạ?</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Suggestion Chips -->
+    <div class="px-3 py-2 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto no-scrollbar">
+      <button type="button" data-ai-q="Giá Locket Gold" class="ai-chip shrink-0 px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold">👑 Locket Gold</button>
+      <button type="button" data-ai-q="Cách cài cấu hình DNS Locket Gold" class="ai-chip shrink-0 px-2.5 py-1 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold">📲 Cài DNS Locket</button>
+      <button type="button" data-ai-q="Bảng giá Facebook TikTok" class="ai-chip shrink-0 px-2.5 py-1 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-semibold">📱 Giá FB / TikTok</button>
+      <button type="button" data-ai-q="Cách nạp tiền QR" class="ai-chip shrink-0 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">💳 Nạp QR</button>
+      <button type="button" data-ai-q="Vượt link miễn phí" class="ai-chip shrink-0 px-2.5 py-1 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-[11px] font-semibold">🎁 Vượt link</button>
+      <button type="button" data-ai-q="Mở khóa UNL Facebook" class="ai-chip shrink-0 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-semibold">🔓 UNL / Đi cùi</button>
+    </div>
+
+    <form id="aiChatForm" class="p-2.5 bg-white border-t border-slate-200 flex gap-2">
+      <input id="aiChatInput" type="text" required placeholder="Hỏi giá, số lượng, nạp tiền..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-blue-600" />
+      <button type="submit" class="px-3.5 py-2 rounded-xl bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold shrink-0">Gửi</button>
+    </form>
+  </div>
+
   <!-- Floating Quick Zalo Support -->
   <a href="https://zalo.me/0982960774" target="_blank" rel="noopener" class="fixed bottom-4 right-4 z-30 flex items-center gap-2 px-3.5 py-2 rounded-full bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold shadow-xl shadow-cyan-600/25 transition-all" title="Nhắn Zalo hỗ trợ 24/7">
     <span>💬 Zalo: 0982960774</span>
@@ -1023,6 +1077,45 @@
     <button id="bgMusicNextBtn" type="button" class="px-2.5 py-1.5 rounded-full bg-blue-700 hover:bg-blue-600 text-white text-xs font-bold transition-colors" title="Đổi bài tiếp theo">
       ⏭
     </button>
+  </div>
+
+  <!-- Locket Gold DNS Installation Guide Modal -->
+  <div id="locketGuideModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl animate-slide-in">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950 uppercase">Hướng dẫn iPhone / iOS</span>
+          <h3 class="text-lg font-bold text-white mt-1.5">Cách Cài Cấu Hình Locket Gold (DNS)</h3>
+        </div>
+        <button id="closeLocketGuideBtn" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-3 text-xs sm:text-sm text-slate-200">
+        <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+          <b class="text-amber-300">Bước 1:</b> Bấm vào link cấu hình DNS do Chủ tịch Gia Huy gửi để tải hồ sơ về máy, sau đó mở ứng dụng <b>Cài đặt (Settings)</b> trên iPhone.
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+          <b class="text-amber-300">Bước 2:</b> Kéo xuống chọn <b>Cài đặt chung (General)</b>.
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+          <b class="text-amber-300">Bước 3:</b> Kéo xuống gần cuối chọn <b>Quản lý VPN &amp; Thiết bị</b>.
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+          <b class="text-amber-300">Bước 4:</b> Ở mục <i>Hồ sơ đã tải về</i>, bấm vào <b>Locket Gold (Local Research)</b>.
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+          <b class="text-amber-300">Bước 5:</b> Bấm <b>Cài đặt (Install)</b> ở góc trên → nhập <b>mật mã mở khóa iPhone</b> của bạn → bấm <b>Cài đặt</b> xác nhận thêm một lần nữa.
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+          <b class="text-amber-300">Bước 6:</b> Kiểm tra trong <b>Quản lý VPN &amp; Thiết bị → mục DNS</b> đã chọn <b>Locket Gold DNS</b>.
+        </div>
+        <div class="p-3 rounded-2xl bg-amber-950/40 border border-amber-500/40">
+          <b class="text-amber-300">Bước 7 (Quan trọng nhất):</b> Quay lại <b>Cài đặt chung → Giới thiệu (About)</b> → kéo xuống cuối cùng chọn <b>Cài đặt tin cậy chứng nhận</b> → gạt bật công tắc <b>LocketProxy CA</b> lên → bấm <b>Tiếp tục</b> ở bảng xác nhận là hoàn tất!
+        </div>
+        <p class="text-xs text-slate-400 text-center pt-1">Lưu ý: Không xóa hồ sơ cấu hình sau khi cài. Cần hỗ trợ nhắn Zalo <b>0982960774</b>.</p>
+      </div>
+    </div>
   </div>
 
   <!-- Welcome Popup Modal -->
@@ -1063,7 +1156,7 @@
   </div>
 
   <!-- Toast Container -->
-  <div id="toastContainer" class="fixed bottom-16 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+  <div id="toastContainer" class="fixed bottom-28 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
 
   <script>
     // Admin PIN (chỉ chủ shop biết)
@@ -1111,6 +1204,8 @@
 
       { id: 'unlock-age', platform: 'Mở khóa & Hỗ trợ', name: 'Mở Giới Hạn Độ Tuổi', desc: 'Mở giới hạn độ tuổi Facebook, TikTok, YouTube, Gmail...', unitPrice: 75000, priceDisplay: '75k / 1 lần', min: 1, max: 10, defaultQty: 1, step: 1, popular: true, type: 'order' },
       { id: 'fb-dicui', platform: 'Mở khóa & Hỗ trợ', name: 'Nhận Đi Cùi Facebook', desc: 'Hỗ trợ đi cùi nhiều dạng tài khoản Facebook. Check trước, báo giá sau.', unitPrice: 0, priceDisplay: 'Giá khép kín - Inbox', min: 1, max: 1, defaultQty: 1, step: 1, popular: false, type: 'contact' },
+      { id: 'locket-1m', platform: 'Locket Gold', name: 'Locket Gold — Gói 1 Tháng', desc: 'Nâng cấp Locket Gold chính chủ 1 tháng. Giao dịch nhanh chóng, an toàn uy tín, hỗ trợ 24/7.', unitPrice: 49000, priceDisplay: '49.000đ / 1 tháng', min: 1, max: 10, defaultQty: 1, step: 1, popular: true, type: 'order' },
+      { id: 'locket-1y', platform: 'Locket Gold', name: 'Locket Gold — Gói 1 Năm', desc: 'Nâng cấp Locket Gold chính chủ 1 năm. Giá siêu hợp lý, an toàn uy tín, hỗ trợ 24/7.', unitPrice: 120000, priceDisplay: '120.000đ / 1 năm', min: 1, max: 10, defaultQty: 1, step: 1, popular: true, type: 'order' },
       { id: 'fb-unl', platform: 'Mở khóa & Hỗ trợ', name: 'Nhận UNL Các Dạng Facebook', desc: 'Hỗ trợ nhiều dạng khóa (chính chủ). Check trước, báo giá sau khi kiểm tra.', unitPrice: 0, priceDisplay: 'Giá khép kín - Inbox', min: 1, max: 1, defaultQty: 1, step: 1, popular: true, type: 'contact' }
     ];
 
@@ -1118,7 +1213,8 @@
       'Facebook': 'bg-blue-50 text-blue-700 border border-blue-200',
       'TikTok': 'bg-rose-50 text-rose-700 border border-rose-200',
       'Trung gian & Game': 'bg-emerald-50 text-emerald-700 border border-emerald-200',
-      'Mở khóa & Hỗ trợ': 'bg-amber-50 text-amber-700 border border-amber-200'
+      'Mở khóa & Hỗ trợ': 'bg-amber-50 text-amber-700 border border-amber-200',
+      'Locket Gold': 'bg-amber-100 text-amber-800 border border-amber-300'
     };
 
     // --- STATE ---
@@ -3321,6 +3417,228 @@
         const msg = SOCIAL_FEED[Math.floor(Math.random() * SOCIAL_FEED.length)];
         showToast(msg, 'info');
       }, 22000);
+
+      // --- MINI AI ASSISTANT (BE AI TU VAN GIA HUY) ---
+      const aiWin = document.getElementById('aiChatWindow');
+      const aiMsgs = document.getElementById('aiChatMessages');
+
+      function appendAiBubble(html, isUser = false, actionBtn = null) {
+        const row = document.createElement('div');
+        row.className = isUser ? 'flex justify-end' : 'flex gap-2';
+        if (isUser) {
+          row.innerHTML = `<div class="px-3.5 py-2 rounded-2xl rounded-tr-none bg-blue-700 text-white max-w-[82%] leading-relaxed shadow-xs">${html}</div>`;
+        } else {
+          row.innerHTML = `
+            <div class="w-6 h-6 rounded-full bg-blue-700 text-white flex items-center justify-center shrink-0 text-[11px]">🤖</div>
+            <div class="p-3 rounded-2xl rounded-tl-none bg-white border border-slate-200 shadow-xs max-w-[85%] space-y-2 leading-relaxed">
+              <div>${html}</div>
+              ${actionBtn ? `<button type="button" data-ai-act="${actionBtn.type}" data-ai-val="${actionBtn.val || ''}" class="ai-action-btn px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-[11px] font-semibold">${actionBtn.label}</button>` : ''}
+            </div>`;
+        }
+        aiMsgs.appendChild(row);
+        aiMsgs.scrollTop = aiMsgs.scrollHeight;
+        row.querySelectorAll('.ai-action-btn').forEach(b => {
+          b.addEventListener('click', () => {
+            const act = b.dataset.aiAct;
+            const val = b.dataset.aiVal;
+            if (act === 'order') openOrderModal(val);
+            else if (act === 'deposit') document.getElementById('depositModal').classList.remove('hidden');
+            else if (act === 'event') switchTab('event');
+            else if (act === 'ctv') openCtvModal();
+            else if (act === 'locket-guide') document.getElementById('locketGuideModal').classList.remove('hidden');
+            else if (act === 'zalo') window.open('https://zalo.me/0982960774', '_blank', 'noopener');
+          });
+        });
+      }
+
+      function generateAiReply(raw) {
+        const q = raw.toLowerCase();
+        const curU = state.currentUser ? state.users.find(x => x.username === state.currentUser.username) : null;
+
+        // Extract quantity if user typed a number (e.g. "5000 view tiktok", "2k like")
+        const numMatch = q.match(/(\d+[\.,]?\d*)\s*(k|nghin|ngàn)?/);
+        let askedQty = null;
+        if (numMatch) {
+          let n = parseFloat(numMatch[1].replace(',', '.'));
+          if (numMatch[2]) n *= 1000;
+          if (!isNaN(n) && n > 0) askedQty = Math.round(n);
+        }
+
+        // 1. Account / Balance / VIP / Orders / Spins check
+        if (q.includes('tài khoản của tôi') || q.includes('ví của tôi') || q.includes('số dư') || q.includes('hạng vip') || q.includes('bao nhiêu tiền') && (q.includes('tôi') || q.includes('em') || q.includes('mình'))) {
+          if (!curU) {
+            return {
+              html: `Dạ hiện tại quý khách chưa đăng nhập ạ. Quý khách hãy bấm <b>Đăng ký / Đăng nhập</b> ở góc trên để em kiểm tra chính xác số dư ví, hạng VIP và lượt quay giúp mình nhé!`,
+              action: null
+            };
+          }
+          const tier = getUserDiscountRate(curU);
+          return {
+            html: `📋 <b>Thông tin tài khoản ${curU.username}</b> (Chủ tịch Gia Huy báo cáo):<br>• 💰 Số dư ví: <b>${formatVND(curU.wallet || 0)}</b><br>• 👑 Hạng: <b>${tier.label}</b><br>• 🎡 Lượt quay: <b>${curU.spins || 0}</b> • 🎲 Vé Tài Xỉu: <b>${curU.txTickets || 0}</b>`,
+            action: null
+          };
+        }
+
+        // 2. Who are you / Chủ tịch Gia Huy / Liên hệ
+        if (q.includes('bạn là ai') || q.includes('chủ tịch') || q.includes('liên hệ') || q.includes('zalo') || q.includes('admin') || q.includes('uy tín')) {
+          return {
+            html: `Dạ em là <b>Trợ lý AI riêng của Chủ tịch Gia Huy</b>! Shop Gia Huy chuyên dịch vụ Facebook, TikTok, Locket Gold, Trung gian MMO & Mở khóa FB uy tín.<br>📞 Zalo Chủ tịch: <b>0982960774</b><br>📸 IG / TikTok: <b>im.dwn_</b>`,
+            action: { type: 'zalo', label: 'Nhắn Zalo Chủ tịch Gia Huy' }
+          };
+        }
+
+        // 3a. Locket Gold DNS installation guide
+        if (q.includes('dns') || q.includes('cấu hình') || q.includes('cài locket') || q.includes('tin cậy') || q.includes('chứng nhận') || (q.includes('cài') && q.includes('locket'))) {
+          return {
+            html: `📲 <b>Hướng dẫn cài Locket Gold (DNS) trên iPhone:</b><br>1. Bấm link DNS để tải hồ sơ về máy.<br>2. Vào <b>Cài đặt → Cài đặt chung → Quản lý VPN &amp; Thiết bị</b>.<br>3. Chọn <b>Locket Gold</b> → bấm <b>Cài đặt</b> → nhập mật mã iPhone.<br>4. Kiểm tra mục <b>DNS: Locket Gold DNS</b> → vào <b>Cài đặt chung → Giới thiệu → Cài đặt tin cậy chứng nhận</b> → gạt bật <b>LocketProxy CA</b> → bấm <b>Tiếp tục</b> là xong!`,
+            action: { type: 'locket-guide', label: 'Mở hướng dẫn chi tiết' }
+          };
+        }
+
+        // 3. Locket Gold
+        if (q.includes('locket')) {
+          return {
+            html: `👑 <b>Locket Gold chính chủ</b> tại shop Chủ tịch Gia Huy có 2 gói:<br>• <b>Gói 1 Tháng:</b> 49.000đ<br>• <b>Gói 1 Năm:</b> 120.000đ<br>Quý khách chỉ cần nhập Username/Email Locket khi đặt đơn, hệ thống trừ ví và báo về Telegram cho Chủ tịch kích hoạt ngay ạ!`,
+            action: { type: 'order', val: 'locket-1m', label: 'Đặt Locket Gold ngay' }
+          };
+        }
+
+        // 4. Nạp QR
+        if (q.includes('nạp') || q.includes('qr') || q.includes('chuyển khoản') || q.includes('thanh toán')) {
+          return {
+            html: `💳 Quy trình nạp tiền rất nhanh:<br>1. Bấm <b>+ Nạp QR</b> ở góc trên màn hình.<br>2. Quét mã QR <b>VO GIA HUY</b> và ghi đúng nội dung <b>NAP [tên đăng nhập]</b>.<br>3. Bấm <i>Tôi đã chuyển khoản</i> để hệ thống báo Telegram cho Chủ tịch Gia Huy duyệt cộng tiền trong 1–5 phút!`,
+            action: { type: 'deposit', label: 'Mở bảng Nạp QR ngay' }
+          };
+        }
+
+        // 5. Sự kiện / Vượt link / Vòng quay / Tài Xỉu
+        if (q.includes('vượt link') || q.includes('miễn phí') || q.includes('không có tiền') || q.includes('quay') || q.includes('tài xỉu') || q.includes('sự kiện')) {
+          return {
+            html: `🎁 Tại mục <b>🎡 Sự kiện</b> của Chủ tịch Gia Huy đang có:<br>• <b>Vượt link miễn phí:</b> Kiếm mã cộng tiền (1 mã chỉ dùng 1 lần/1 máy).<br>• <b>Vòng Quay May Mắn:</b> Nạp từ <b>40k</b> nhận +1 lượt quay trúng tiền ví.<br>• <b>Tài Xỉu Bát Úp:</b> Nạp từ <b>100k</b> nhận +1 vé cược chọn quà <b>+20.000đ</b> hoặc <b>150 Follow</b>, nặn xúc xắc từ từ!`,
+            action: { type: 'event', label: 'Mở mục Sự kiện ngay' }
+          };
+        }
+
+        // 6. CTV / VIP / Mời bạn bè
+        if (q.includes('ctv') || q.includes('cộng tác viên') || q.includes('hoa hồng') || q.includes('giới thiệu') || q.includes('mời bạn') || q.includes('vip')) {
+          return {
+            html: `🤝 Quyền lợi thành viên tại shop Chủ tịch Gia Huy:<br>• <b>Đăng ký CTV</b> (xác thực OTP Email): Giảm ngay <b>15%</b> mọi đơn hàng.<br>• <b>Hạng VIP tích lũy:</b> Bạc 200k (-3%), Vàng 500k (-5%), Kim Cương 1M (-10%).<br>• <b>Mời bạn bè:</b> Lấy link trong mục Hồ sơ để nhận <b>5%</b> mỗi lần bạn nạp tiền!`,
+            action: { type: 'ctv', label: 'Đăng ký CTV ngay' }
+          };
+        }
+
+        // 7. Mật khẩu / Quên pass / Bảo mật / Nhạc
+        if (q.includes('mật khẩu') || q.includes('pass') || q.includes('quên') || q.includes('an toàn') || q.includes('riêng tư')) {
+          return {
+            html: `🛡️ Các gói tăng tương tác <b>không cần mật khẩu</b>, chỉ cần dán link công khai. Nếu quý khách quên mật khẩu tài khoản shop, bấm <i>Quên mật khẩu?</i> ở khung Đăng nhập để nhận mã OTP 6 số gửi thẳng về Gmail ạ!`,
+            action: null
+          };
+        }
+        if (q.includes('nhạc') || q.includes('bài hát')) {
+          return {
+            html: `🎵 Ở góc dưới bên trái màn hình có trình phát nhạc nền 4 bài cực chill (<i>Nhạc Chill, Người Em Cố Đô, In Love, Mùa Xa Nhau</i>) kèm nút <b>⏭</b> để quý khách đổi bài tùy thích ạ!`,
+            action: null
+          };
+        }
+
+        // 8. Dịch vụ đặc biệt (UNL, Đi cùi, Trung gian, Game, Mở độ tuổi)
+        if (q.includes('tuổi') || q.includes('giới hạn')) {
+          return {
+            html: `🔓 Dịch vụ <b>Mở Giới Hạn Độ Tuổi</b> (Facebook, TikTok, YouTube, Gmail...) có giá cố định <b>75.000đ / lần</b>. Quý khách có thể bấm đặt trực tiếp trên web ạ!`,
+            action: { type: 'order', val: 'unlock-age', label: 'Đặt Mở Độ Tuổi (75k)' }
+          };
+        }
+        if (q.includes('unl') || q.includes('khóa') || q.includes('cùi') || q.includes('game') || q.includes('trung gian') || q.includes('mmo')) {
+          return {
+            html: `🔓 Các dịch vụ <b>Trung gian MMO, Order/Cài đặt Game, Đi cùi FB, UNL các dạng FB</b> cần kiểm tra trực tiếp trước khi báo giá. Quý khách bấm nhắn Zalo cho Chủ tịch Gia Huy (<b>0982960774</b>) để được check ngay nhé!`,
+            action: { type: 'zalo', label: 'Nhắn Zalo 0982960774' }
+          };
+        }
+
+        // 9. Match specific service in SERVICES
+        const matched = SERVICES.find(s => {
+          const nameL = s.name.toLowerCase();
+          if (q.includes('tiktok') || q.includes('tt')) {
+            if (q.includes('view') && s.id === 'tt-view') return true;
+            if ((q.includes('tim') || q.includes('like')) && s.id === (q.includes('vip') ? 'tt-tim-vip' : 'tt-tim-std')) return true;
+            if ((q.includes('follow') || q.includes('fl')) && s.id === (q.includes('vip') ? 'tt-follow-vip' : 'tt-follow-std')) return true;
+            if (q.includes('share') && s.id === 'tt-share') return true;
+            if ((q.includes('cmt') || q.includes('bình luận')) && s.id === 'tt-cmt') return true;
+            if (q.includes('live') && s.id === (q.includes('vip') ? 'tt-live-vip' : 'tt-live-std')) return true;
+          }
+          if (q.includes('facebook') || q.includes('fb')) {
+            if (q.includes('like') && s.id === (q.includes('vip') ? 'fb-like-vip' : 'fb-like-std')) return true;
+            if ((q.includes('follow') || q.includes('theo dõi') || q.includes('fl')) && s.id === (q.includes('vip') ? 'fb-follow-vip' : 'fb-follow-std')) return true;
+            if (q.includes('view') && s.id === (q.includes('vip') ? 'fb-view-vip' : 'fb-view-std')) return true;
+            if (q.includes('story') && s.id === 'fb-story') return true;
+            if (q.includes('nhóm') && q.includes('share') && s.id === 'fb-share-group') return true;
+            if ((q.includes('nhóm') || q.includes('mem')) && s.id === (q.includes('vip') ? 'fb-mem-vip' : 'fb-mem-std')) return true;
+            if (q.includes('share') && s.id === (q.includes('thật') || q.includes('vip') ? 'fb-share-that' : 'fb-share-ao')) return true;
+            if ((q.includes('cmt') || q.includes('bình luận')) && s.id === 'fb-cmt') return true;
+            if (q.includes('kết bạn') && s.id === 'fb-friend') return true;
+            if (q.includes('live') && s.id === (q.includes('vip') ? 'fb-live-vip' : 'fb-live-std')) return true;
+          }
+          return nameL.split(' ').filter(w => w.length > 2).every(w => q.includes(w));
+        });
+
+        if (matched && matched.type === 'order') {
+          let calcNote = '';
+          if (askedQty && askedQty >= matched.min) {
+            calcNote = `<br>🧮 Tính nhanh <b>${askedQty.toLocaleString('vi-VN')}</b> lượt = <b class="text-blue-700">${formatVND(askedQty * matched.unitPrice)}</b>`;
+          }
+          return {
+            html: `Dạ gói <b>${matched.name}</b> (${matched.platform}) có giá <b>${matched.priceDisplay}</b> ạ.${calcNote}<br>Quý khách dùng mã <b>BOOST10</b> ở mục Tính giá nhanh để được giảm thêm 10% nhé!`,
+            action: { type: 'order', val: matched.id, label: `Đặt ${matched.name}` }
+          };
+        }
+
+        if (q.includes('giá') || q.includes('tiktok') || q.includes('facebook') || q.includes('dịch vụ')) {
+          return {
+            html: `📱 <b>Bảng giá nổi bật của Chủ tịch Gia Huy:</b><br>• <b>Facebook:</b> 1k Like 10k (VIP 20k) • 1k Follow 30k (VIP 55k) • 1k View 20k • 50 mắt Live/h 15k<br>• <b>TikTok:</b> 1k View 5k • 1k Tim 30k (VIP 70k) • 1k Follow 70k (VIP 150k)<br>• <b>Locket Gold:</b> 1 Tháng 49k • 1 Năm 120k<br>• <b>Mở độ tuổi:</b> 75k<br>Quý khách cần em tính tiền gói nào cứ nhắn kèm số lượng (vd: <i>"5000 view tiktok"</i>) ạ!`,
+            action: null
+          };
+        }
+
+        return {
+          html: `Dạ em là <b>Trợ lý của Chủ tịch Gia Huy</b>, em chưa hiểu rõ ý câu này lắm. Quý khách có thể hỏi em về <b>giá từng gói (FB, TikTok, Locket Gold)</b>, <b>số dư tài khoản của mình</b>, <b>cách nạp QR</b>, <b>Vượt link</b> hoặc nhắn trực tiếp Zalo Chủ tịch <b>0982960774</b> ạ!`,
+          action: { type: 'zalo', label: 'Nhắn Zalo Chủ tịch' }
+        };
+      }
+
+      document.getElementById('openAiChatBtn').addEventListener('click', () => {
+        aiWin.classList.toggle('hidden');
+      });
+      document.getElementById('closeAiChatBtn').addEventListener('click', () => {
+        aiWin.classList.add('hidden');
+      });
+
+      function handleAiQuestion(text) {
+        if (!text.trim()) return;
+        appendAiBubble(text, true);
+        setTimeout(() => {
+          const reply = generateAiReply(text);
+          appendAiBubble(reply.html, false, reply.action);
+        }, 280);
+      }
+
+      document.getElementById('aiChatForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const inp = document.getElementById('aiChatInput');
+        const txt = inp.value;
+        inp.value = '';
+        handleAiQuestion(txt);
+      });
+
+      document.querySelectorAll('.ai-chip').forEach(ch => {
+        ch.addEventListener('click', () => handleAiQuestion(ch.dataset.aiQ));
+      });
+
+      document.getElementById('openLocketGuideFromFaqBtn').addEventListener('click', () => {
+        document.getElementById('locketGuideModal').classList.remove('hidden');
+      });
+      document.getElementById('closeLocketGuideBtn').addEventListener('click', () => {
+        document.getElementById('locketGuideModal').classList.add('hidden');
+      });
 
       // FAQ accordion
       document.querySelectorAll('.faq-toggle').forEach(btn => {
