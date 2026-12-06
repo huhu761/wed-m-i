@@ -676,6 +676,65 @@
           </div>
         </div>
 
+        <!-- Multi-Account API Pool (Acc Reg Xu + Auto Failover) -->
+        <div class="p-4 rounded-2xl bg-slate-950 border border-cyan-500/30 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                <span>⚡ Kho API Acc Reg Xu (Tự động đổi khi hết xu)</span>
+              </h4>
+              <p class="text-[11px] text-slate-400">API chỉ lưu trên trình duyệt máy Admin (localStorage), không lộ lên GitHub.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-bold">
+                Tổng xu: <span id="apiTotalCoinsDisplay">0</span> xu
+              </span>
+              <button type="button" id="apiCheckAllCoinsBtn" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">🔄 Check xu tất cả</button>
+            </div>
+          </div>
+
+          <!-- API Endpoint & Proxy Config -->
+          <div class="grid sm:grid-cols-12 gap-2 text-xs">
+            <div class="sm:col-span-5">
+              <label class="block text-[11px] text-slate-400 mb-1">URL API nhà cung cấp (mặc định TTC)</label>
+              <input id="apiBaseUrlInput" type="url" placeholder="https://tuongtaccheo.com/api/v2/" class="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-none focus:border-cyan-500" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-[11px] text-slate-400 mb-1">Proxy Worker URL (nếu bị chặn CORS)</label>
+              <input id="apiProxyUrlInput" type="url" placeholder="Để trống hoặc dán link Worker..." class="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-none focus:border-cyan-500" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] text-slate-400 mb-1">Đổi acc khi xu &lt;</label>
+              <input id="apiMinCoinsInput" type="number" min="0" step="100" value="500" class="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs text-amber-300 font-bold focus:outline-none focus:border-cyan-500" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <button type="button" id="copyWorkerSnippetBtn" class="text-cyan-400 hover:text-cyan-300 underline">📋 Copy code Cloudflare Worker vượt CORS (miễn phí)</button>
+            <div class="flex gap-2">
+              <button type="button" id="apiSwitchNextBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-semibold">⏭️ Đổi sang acc kế</button>
+              <button type="button" id="saveApiPoolSettingsBtn" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold">Lưu cấu hình API</button>
+            </div>
+          </div>
+
+          <!-- Add Single or Bulk API Keys -->
+          <div class="grid sm:grid-cols-12 gap-2 pt-1 border-t border-slate-800/80">
+            <input id="apiNewNameInput" type="text" placeholder="Tên acc (vd: Acc 1)" class="sm:col-span-3 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white focus:outline-none focus:border-cyan-500" />
+            <input id="apiNewKeyInput" type="text" placeholder="Dán API Key / Token acc reg xu..." class="sm:col-span-7 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white font-mono focus:outline-none focus:border-cyan-500" />
+            <button type="button" id="apiAddSingleBtn" class="sm:col-span-2 px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold">+ Thêm Acc</button>
+          </div>
+          <details class="text-xs">
+            <summary class="cursor-pointer text-slate-400 hover:text-cyan-300 select-none">📥 Hoặc dán nhanh nhiều API Key cùng lúc (mỗi dòng 1 API)</summary>
+            <div class="mt-2 space-y-2">
+              <textarea id="apiBulkTextarea" rows="3" placeholder="Dán danh sách API Key vào đây, mỗi dòng 1 key..." class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs text-white font-mono focus:outline-none focus:border-cyan-500"></textarea>
+              <button type="button" id="apiAddBulkBtn" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">Thêm hàng loạt</button>
+            </div>
+          </details>
+
+          <!-- API Accounts List -->
+          <div id="apiPoolList" class="space-y-1.5 max-h-52 overflow-y-auto"></div>
+          <div id="apiPoolLog" class="text-[11px] text-slate-400 italic"></div>
+        </div>
+
         <!-- Manual Top-up Form -->
         <form id="adminTopupForm" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
           <h4 class="text-sm font-bold text-white">Cộng / Trừ tiền thủ công theo tên đăng nhập</h4>
@@ -1770,6 +1829,7 @@
                 <div class="text-slate-400 truncate">${o.link} • SL: ${o.qty.toLocaleString('vi-VN')}</div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-push-api-order="${o.id}" class="adm-push-api-btn px-2 py-1 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/40 text-cyan-300 border border-cyan-500/30 text-[11px] font-semibold" title="Đẩy đơn tự động bằng Acc còn xu">⚡ Đẩy API</button>
                 <select data-adm-order-status="${o.id}" class="adm-order-status-sel px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
                   <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Chờ xử lý</option>
                   <option value="running" ${o.status === 'running' ? 'selected' : ''}>Đang chạy</option>
@@ -1790,8 +1850,12 @@
               showToast(`Đã đổi trạng thái đơn ${ord.id}!`);
             });
           });
+          admOrdersEl.querySelectorAll('.adm-push-api-btn').forEach(btn => {
+            btn.addEventListener('click', () => pushOrderWithAutoApi(btn.dataset.pushApiOrder));
+          });
         }
       }
+      renderApiPool();
 
       const reqList = document.getElementById('adminDepositRequestsList');
       const usersList = document.getElementById('adminUsersList');
@@ -3688,6 +3752,390 @@
         });
       });
     });
+  
+    // --- MULTI-ACCOUNT API POOL (ACC REG XU + AUTO FAILOVER) ---
+    const API_POOL_STORAGE_KEY = 'giahuy_admin_api_pool_v1';
+
+    function loadApiPool() {
+      try {
+        const raw = localStorage.getItem(API_POOL_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            baseUrl: parsed.baseUrl || 'https://tuongtaccheo.com/api/v2/',
+            proxyUrl: parsed.proxyUrl || '',
+            minCoins: Number.isFinite(Number(parsed.minCoins)) ? Number(parsed.minCoins) : 500,
+            activeIndex: Number.isInteger(parsed.activeIndex) ? parsed.activeIndex : 0,
+            accounts: Array.isArray(parsed.accounts) ? parsed.accounts : []
+          };
+        }
+      } catch (e) {}
+      return {
+        baseUrl: 'https://tuongtaccheo.com/api/v2/',
+        proxyUrl: '',
+        minCoins: 500,
+        activeIndex: 0,
+        accounts: []
+      };
+    }
+
+    function saveApiPool(pool) {
+      localStorage.setItem(API_POOL_STORAGE_KEY, JSON.stringify(pool));
+    }
+
+    function maskApiKey(k) {
+      if (!k || k.length <= 10) return k || '';
+      return k.slice(0, 6) + '••••••' + k.slice(-4);
+    }
+
+    function setApiPoolLog(msg) {
+      const el = document.getElementById('apiPoolLog');
+      if (el) el.textContent = msg;
+    }
+
+    async function callProviderApi(pool, payload) {
+      const targetUrl = (pool.baseUrl || 'https://tuongtaccheo.com/api/v2/').trim();
+      const proxyUrl = (pool.proxyUrl || '').trim();
+      const fetchUrl = proxyUrl ? `${proxyUrl}?url=${encodeURIComponent(targetUrl)}` : targetUrl;
+
+      const formBody = new URLSearchParams(payload).toString();
+      const res = await fetch(fetchUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: formBody
+      });
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        throw new Error('Phản hồi API không hợp lệ: ' + text.slice(0, 120));
+      }
+    }
+
+    function extractCoinsFromResponse(data) {
+      if (!data || typeof data !== 'object') return null;
+      const raw = data.balance ?? data.xu ?? data.coin ?? data.coins ?? data.money ?? data.sodu;
+      if (raw === undefined || raw === null) return null;
+      const num = Number(String(raw).replace(/[^0-9.-]/g, ''));
+      return Number.isFinite(num) ? num : null;
+    }
+
+    async function checkOneAccountCoins(idx) {
+      const pool = loadApiPool();
+      const acc = pool.accounts[idx];
+      if (!acc) return null;
+      try {
+        const data = await callProviderApi(pool, { key: acc.key, action: 'balance' });
+        const coins = extractCoinsFromResponse(data);
+        if (coins !== null) {
+          acc.coins = coins;
+          acc.status = coins <= pool.minCoins ? 'low' : 'ok';
+          acc.lastCheck = new Date().toLocaleTimeString('vi-VN');
+          acc.lastError = '';
+        } else {
+          acc.status = 'error';
+          acc.lastError = data.error || data.mess || data.msg || 'Sai API Key hoặc cấu trúc trả về khác';
+        }
+      } catch (err) {
+        acc.status = 'cors_or_net';
+        acc.lastError = err.message.includes('Failed to fetch')
+          ? 'Bị trình duyệt chặn CORS — hãy dán Proxy Worker URL ở trên!'
+          : err.message;
+      }
+      saveApiPool(pool);
+      return acc;
+    }
+
+    function ensureValidActiveAccount(pool) {
+      if (!pool.accounts.length) return -1;
+      if (pool.activeIndex < 0 || pool.activeIndex >= pool.accounts.length) pool.activeIndex = 0;
+      const cur = pool.accounts[pool.activeIndex];
+      const curCoins = typeof cur.coins === 'number' ? cur.coins : Infinity;
+      if (cur.status !== 'error' && curCoins > pool.minCoins) {
+        return pool.activeIndex;
+      }
+      // Tự động tìm acc khác còn xu > minCoins
+      for (let step = 1; step < pool.accounts.length; step++) {
+        const idx = (pool.activeIndex + step) % pool.accounts.length;
+        const cand = pool.accounts[idx];
+        const candCoins = typeof cand.coins === 'number' ? cand.coins : Infinity;
+        if (cand.status !== 'error' && candCoins > pool.minCoins) {
+          pool.activeIndex = idx;
+          saveApiPool(pool);
+          setApiPoolLog(`⚡ Đã tự động chuyển sang ${cand.name} (${candCoins.toLocaleString('vi-VN')} xu)`);
+          return idx;
+        }
+      }
+      return pool.activeIndex;
+    }
+
+    function renderApiPool() {
+      const pool = loadApiPool();
+      const baseEl = document.getElementById('apiBaseUrlInput');
+      const proxyEl = document.getElementById('apiProxyUrlInput');
+      const minEl = document.getElementById('apiMinCoinsInput');
+      const totalEl = document.getElementById('apiTotalCoinsDisplay');
+      const listEl = document.getElementById('apiPoolList');
+      if (!listEl) return;
+
+      if (baseEl && document.activeElement !== baseEl) baseEl.value = pool.baseUrl;
+      if (proxyEl && document.activeElement !== proxyEl) proxyEl.value = pool.proxyUrl;
+      if (minEl && document.activeElement !== minEl) minEl.value = pool.minCoins;
+
+      const totalCoins = pool.accounts.reduce((s, a) => s + (typeof a.coins === 'number' ? a.coins : 0), 0);
+      if (totalEl) totalEl.textContent = totalCoins.toLocaleString('vi-VN');
+
+      if (pool.accounts.length === 0) {
+        listEl.innerHTML = '<div class="text-xs text-slate-500">Chưa có API Acc nào. Hãy thêm API Key acc reg xu ở trên.</div>';
+        return;
+      }
+
+      listEl.innerHTML = pool.accounts.map((acc, idx) => {
+        const isActive = idx === pool.activeIndex;
+        const coinsText = typeof acc.coins === 'number' ? `${acc.coins.toLocaleString('vi-VN')} xu` : 'Chưa check';
+        let badge = '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">Dự phòng</span>';
+        if (isActive) badge = '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">ĐANG DÙNG</span>';
+        if (acc.status === 'low' || (typeof acc.coins === 'number' && acc.coins <= pool.minCoins)) {
+          badge = '<span class="px-1.5 py-0.5 rounded bg-red-500/20 text-red-300 border border-red-500/40 font-bold">HẾT XU</span>';
+        } else if (acc.status === 'error' || acc.status === 'cors_or_net') {
+          badge = `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40" title="${acc.lastError || ''}">Lỗi API</span>`;
+        }
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-900 border ${isActive ? 'border-emerald-500/60' : 'border-slate-800'} flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-white">${acc.name}</span>
+                ${badge}
+                <span class="font-bold text-amber-300">${coinsText}</span>
+                ${acc.lastCheck ? `<span class="text-[10px] text-slate-500">(${acc.lastCheck})</span>` : ''}
+              </div>
+              <div class="text-[11px] font-mono text-slate-400 truncate">Key: ${maskApiKey(acc.key)} ${acc.lastError ? `<span class="text-red-400 font-sans ml-1">• ${acc.lastError}</span>` : ''}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-check-acc="${idx}" class="api-check-one-btn px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300">Check</button>
+              <button type="button" data-use-acc="${idx}" class="api-use-one-btn px-2 py-1 rounded bg-indigo-600/25 hover:bg-indigo-600/45 text-indigo-300">Chọn dùng</button>
+              <button type="button" data-edit-acc="${idx}" class="api-edit-one-btn px-2 py-1 rounded bg-amber-500/20 hover:bg-amber-500/35 text-amber-300">Thay API</button>
+              <button type="button" data-del-acc="${idx}" class="api-del-one-btn px-2 py-1 rounded bg-red-950/70 hover:bg-red-900 text-red-300">Xóa</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.api-check-one-btn').forEach(b => {
+        b.addEventListener('click', async () => {
+          const i = Number(b.dataset.checkAcc);
+          b.textContent = '...';
+          await checkOneAccountCoins(i);
+          const p = loadApiPool();
+          ensureValidActiveAccount(p);
+          renderApiPool();
+        });
+      });
+
+      listEl.querySelectorAll('.api-use-one-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const p = loadApiPool();
+          p.activeIndex = Number(b.dataset.useAcc);
+          saveApiPool(p);
+          renderApiPool();
+          showToast(`Đã chọn ${p.accounts[p.activeIndex].name} làm acc chính!`);
+        });
+      });
+
+      listEl.querySelectorAll('.api-edit-one-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.editAcc);
+          const p = loadApiPool();
+          const newKey = prompt(`Nhập API Key mới thay cho ${p.accounts[i].name}:`, p.accounts[i].key);
+          if (newKey && newKey.trim()) {
+            p.accounts[i].key = newKey.trim();
+            p.accounts[i].status = 'unknown';
+            p.accounts[i].lastError = '';
+            saveApiPool(p);
+            renderApiPool();
+            showToast(`Đã thay API cho ${p.accounts[i].name}!`);
+          }
+        });
+      });
+
+      listEl.querySelectorAll('.api-del-one-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.delAcc);
+          const p = loadApiPool();
+          p.accounts.splice(i, 1);
+          if (p.activeIndex >= p.accounts.length) p.activeIndex = 0;
+          saveApiPool(p);
+          renderApiPool();
+        });
+      });
+    }
+
+    async function pushOrderWithAutoApi(orderId) {
+      const ord = state.orders.find(x => x.id === orderId);
+      if (!ord) return;
+      const pool = loadApiPool();
+      if (!pool.accounts.length) {
+        showToast('Bạn chưa thêm API Acc reg xu nào ở mục Kho API phía trên!', 'error');
+        return;
+      }
+
+      const serviceCode = prompt(`Nhập mã ID dịch vụ bên web nguồn cho đơn "${ord.serviceName}" (SL: ${ord.qty}):`, ord.apiServiceId || '');
+      if (!serviceCode || !serviceCode.trim()) return;
+      ord.apiServiceId = serviceCode.trim();
+
+      let tried = 0;
+      let startIdx = ensureValidActiveAccount(pool);
+      while (tried < pool.accounts.length) {
+        const idx = (startIdx + tried) % pool.accounts.length;
+        const acc = pool.accounts[idx];
+        tried++;
+
+        if (typeof acc.coins === 'number' && acc.coins <= pool.minCoins) continue;
+
+        try {
+          setApiPoolLog(`⏳ Đang đẩy đơn ${ord.id} bằng ${acc.name}...`);
+          const res = await callProviderApi(pool, {
+            key: acc.key,
+            action: 'add',
+            service: serviceCode.trim(),
+            link: ord.link,
+            quantity: ord.qty
+          });
+
+          if (res && (res.order || res.id || res.status === 'success')) {
+            pool.activeIndex = idx;
+            saveApiPool(pool);
+            await checkOneAccountCoins(idx);
+            ord.status = 'running';
+            saveState();
+            await cloudPutOrder(ord);
+            renderAdminPanel();
+            showToast(`✅ Đẩy đơn ${ord.id} thành công qua ${acc.name}!`);
+            setApiPoolLog(`✅ Đã đẩy đơn ${ord.id} qua ${acc.name} (Mã nguồn: ${res.order || res.id || 'OK'})`);
+            return;
+          }
+
+          const errMsg = String(res.error || res.mess || res.msg || 'Lỗi không xác định');
+          acc.lastError = errMsg;
+          // Nếu lỗi liên quan đến hết xu / không đủ số dư -> tự đổi sang acc kế tiếp
+          if (/xu|tiền|balance|fund|credit|not enough|hết/i.test(errMsg)) {
+            acc.status = 'low';
+            acc.coins = 0;
+            saveApiPool(pool);
+            setApiPoolLog(`⚠️ ${acc.name} hết xu (${errMsg}), đang tự đổi sang acc kế tiếp...`);
+            continue;
+          } else {
+            saveApiPool(pool);
+            showToast(`Lỗi API (${acc.name}): ${errMsg}`, 'error');
+            renderApiPool();
+            return;
+          }
+        } catch (err) {
+          showToast(err.message.includes('Failed to fetch') ? 'Bị chặn CORS! Hãy gắn Proxy Worker URL ở mục Kho API.' : err.message, 'error');
+          setApiPoolLog('❌ Lỗi kết nối: ' + err.message);
+          return;
+        }
+      }
+      renderApiPool();
+      showToast('Tất cả các acc trong kho đều đã hết xu hoặc lỗi!', 'error');
+    }
+
+    (function bindApiPoolEvents() {
+      document.getElementById('saveApiPoolSettingsBtn')?.addEventListener('click', () => {
+        const p = loadApiPool();
+        p.baseUrl = document.getElementById('apiBaseUrlInput').value.trim() || 'https://tuongtaccheo.com/api/v2/';
+        p.proxyUrl = document.getElementById('apiProxyUrlInput').value.trim();
+        p.minCoins = Number(document.getElementById('apiMinCoinsInput').value) || 0;
+        saveApiPool(p);
+        renderApiPool();
+        showToast('Đã lưu cấu hình Kho API!');
+      });
+
+      document.getElementById('apiAddSingleBtn')?.addEventListener('click', () => {
+        const nameEl = document.getElementById('apiNewNameInput');
+        const keyEl = document.getElementById('apiNewKeyInput');
+        const key = keyEl.value.trim();
+        if (!key) { showToast('Vui lòng dán API Key!', 'error'); return; }
+        const p = loadApiPool();
+        const name = nameEl.value.trim() || `Acc ${p.accounts.length + 1}`;
+        p.accounts.push({ name, key, coins: null, status: 'unknown', lastCheck: '', lastError: '' });
+        saveApiPool(p);
+        nameEl.value = '';
+        keyEl.value = '';
+        renderApiPool();
+        showToast(`Đã thêm ${name} vào kho API!`);
+      });
+
+      document.getElementById('apiAddBulkBtn')?.addEventListener('click', () => {
+        const ta = document.getElementById('apiBulkTextarea');
+        const lines = ta.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        if (!lines.length) { showToast('Chưa có API Key nào trong ô dán nhanh!', 'error'); return; }
+        const p = loadApiPool();
+        lines.forEach(k => {
+          p.accounts.push({ name: `Acc ${p.accounts.length + 1}`, key: k, coins: null, status: 'unknown', lastCheck: '', lastError: '' });
+        });
+        saveApiPool(p);
+        ta.value = '';
+        renderApiPool();
+        showToast(`Đã thêm ${lines.length} acc reg xu vào kho!`);
+      });
+
+      document.getElementById('apiCheckAllCoinsBtn')?.addEventListener('click', async () => {
+        const p = loadApiPool();
+        if (!p.accounts.length) { showToast('Kho API đang trống!', 'info'); return; }
+        setApiPoolLog('🔄 Đang kiểm tra số xu của tất cả acc...');
+        for (let i = 0; i < p.accounts.length; i++) {
+          await checkOneAccountCoins(i);
+          renderApiPool();
+        }
+        const updated = loadApiPool();
+        ensureValidActiveAccount(updated);
+        renderApiPool();
+        setApiPoolLog('✅ Đã kiểm tra xong số xu toàn bộ acc!');
+      });
+
+      document.getElementById('apiSwitchNextBtn')?.addEventListener('click', () => {
+        const p = loadApiPool();
+        if (p.accounts.length < 2) { showToast('Cần ít nhất 2 acc để chuyển!', 'info'); return; }
+        p.activeIndex = (p.activeIndex + 1) % p.accounts.length;
+        saveApiPool(p);
+        renderApiPool();
+        showToast(`Đã chuyển sang ${p.accounts[p.activeIndex].name}!`);
+      });
+
+      document.getElementById('copyWorkerSnippetBtn')?.addEventListener('click', () => {
+        const workerCode = `export default {
+  async fetch(request) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, {
+        headers: {
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type"
+        }
+      });
+    }
+    const target = new URL(request.url).searchParams.get("url");
+    if (!target) return new Response("Missing url", { status: 400 });
+    const resp = await fetch(target, {
+      method: request.method,
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: request.method === "POST" ? await request.text() : undefined
+    });
+    const text = await resp.text();
+    return new Response(text, {
+      status: resp.status,
+      headers: {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*"
+      }
+    });
+  }
+};`;
+        copyText(workerCode, 'code Cloudflare Worker');
+      });
+    })();
+
   </script>
 </body>
 </html>
