@@ -710,7 +710,8 @@
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <button type="button" id="copyWorkerSnippetBtn" class="text-cyan-400 hover:text-cyan-300 underline">📋 Copy code Cloudflare Worker vượt CORS (miễn phí)</button>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="apiFetchServicesBtn" class="px-2.5 py-1 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-300 border border-cyan-500/40 font-semibold">📡 Tải & Ghép Gói TTC</button>
               <button type="button" id="apiSwitchNextBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 font-semibold">⏭️ Đổi sang acc kế</button>
               <button type="button" id="saveApiPoolSettingsBtn" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold">Lưu cấu hình API</button>
             </div>
@@ -732,6 +733,11 @@
 
           <!-- API Accounts List -->
           <div id="apiPoolList" class="space-y-1.5 max-h-52 overflow-y-auto"></div>
+          <details class="text-xs border-t border-slate-800/80 pt-2">
+            <summary class="cursor-pointer text-cyan-300 hover:text-cyan-200 font-semibold select-none">🔗 Bảng ghép tự động gói Shop ↔ Tương Tác Chéo (<span id="apiMappedCountDisplay">0</span> gói)</summary>
+            <p class="text-[11px] text-slate-400 mt-1 mb-2">Mặc định đã ghép đúng chuẩn (vd: Follow TikTok VIP ↔ Tăng theo dõi Tiktok VIP, Tim TikTok VIP ↔ Tăng tim Tiktok 2). Bấm "📡 Tải & Ghép Gói TTC" để tự lấy ID mới nhất hoặc tự nhập ID vào ô bên dưới.</p>
+            <div id="apiServiceMapList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+          </details>
           <div id="apiPoolLog" class="text-[11px] text-slate-400 italic"></div>
         </div>
 
@@ -3793,8 +3799,8 @@
       if (el) el.textContent = msg;
     }
 
-    async function callProviderApi(pool, payload) {
-      const targetUrl = (pool.baseUrl || 'https://tuongtaccheo.com/api/v2/').trim();
+    async function callProviderApi(pool, payload, customUrl) {
+      const targetUrl = (customUrl || pool.baseUrl || 'https://tuongtaccheo.com/api/v2/').trim();
       const proxyUrl = (pool.proxyUrl || '').trim();
       const fetchUrl = proxyUrl ? `${proxyUrl}?url=${encodeURIComponent(targetUrl)}` : targetUrl;
 
@@ -3814,7 +3820,9 @@
 
     function extractCoinsFromResponse(data) {
       if (!data || typeof data !== 'object') return null;
-      const raw = data.balance ?? data.xu ?? data.coin ?? data.coins ?? data.money ?? data.sodu;
+      const nested = data.data && typeof data.data === 'object' ? data.data : null;
+      const raw = data.balance ?? data.xu ?? data.coin ?? data.coins ?? data.money ?? data.sodu
+        ?? (nested ? (nested.sodu ?? nested.xu ?? nested.balance ?? nested.coin) : undefined);
       if (raw === undefined || raw === null) return null;
       const num = Number(String(raw).replace(/[^0-9.-]/g, ''));
       return Number.isFinite(num) ? num : null;
@@ -3825,8 +3833,20 @@
       const acc = pool.accounts[idx];
       if (!acc) return null;
       try {
-        const data = await callProviderApi(pool, { key: acc.key, action: 'balance' });
-        const coins = extractCoinsFromResponse(data);
+        let data = await callProviderApi(pool, { key: acc.key, action: 'balance' });
+        let coins = extractCoinsFromResponse(data);
+        // Nếu server báo Key invalid trên api/v2 và là tuongtaccheo -> thử kiểm tra dạng Access Token (logintoken.php)
+        if (coins === null && (pool.baseUrl || '').includes('tuongtaccheo.com')) {
+          try {
+            const loginData = await callProviderApi(pool, { access_token: acc.key }, 'https://tuongtaccheo.com/logintoken.php');
+            const loginCoins = extractCoinsFromResponse(loginData);
+            if (loginCoins !== null) {
+              data = loginData;
+              coins = loginCoins;
+              acc.tokenType = 'access_token';
+            }
+          } catch (e) {}
+        }
         if (coins !== null) {
           acc.coins = coins;
           acc.status = coins <= pool.minCoins ? 'low' : 'ok';
@@ -3834,7 +3854,7 @@
           acc.lastError = '';
         } else {
           acc.status = 'error';
-          acc.lastError = data.error || data.mess || data.msg || 'Sai API Key hoặc cấu trúc trả về khác';
+          acc.lastError = data.error || data.mess || data.msg || 'Key không hợp lệ hoặc cần tạo lại API Key trên web nguồn';
         }
       } catch (err) {
         acc.status = 'cors_or_net';
@@ -3876,6 +3896,7 @@
       const minEl = document.getElementById('apiMinCoinsInput');
       const totalEl = document.getElementById('apiTotalCoinsDisplay');
       const listEl = document.getElementById('apiPoolList');
+      renderApiServiceMap();
       if (!listEl) return;
 
       if (baseEl && document.activeElement !== baseEl) baseEl.value = pool.baseUrl;
@@ -3970,6 +3991,128 @@
       });
     }
 
+    const SERVICE_MAP_STORAGE_KEY = 'giahuy_ttc_service_map_v1';
+
+    // Từ khóa ưu tiên khớp tên dịch vụ trên Tương Tác Chéo cho từng gói trên Shop
+    const SERVICE_TTC_RULES = {
+      'tt-tim-std':     { label: 'Tăng tim Tiktok', keywords: ['tim tiktok', 'thả tim tiktok'], exclude: ['tiktok 2', 'vip'] },
+      'tt-tim-vip':     { label: 'Tăng tim Tiktok 2', keywords: ['tim tiktok 2', 'tăng tim tiktok 2'], exclude: [] },
+      'tt-follow-std':  { label: 'Tăng theo dõi Tiktok', keywords: ['theo dõi tiktok', 'follow tiktok'], exclude: ['vip'] },
+      'tt-follow-vip':  { label: 'Tăng theo dõi Tiktok VIP', keywords: ['theo dõi tiktok vip', 'follow tiktok vip'], exclude: [] },
+      'tt-view':        { label: 'Tăng view video (TikTok)', keywords: ['view video tiktok', 'tăng view tiktok', 'view tiktok'], exclude: [] },
+      'tt-share':       { label: 'Tăng share video (TikTok)', keywords: ['share video tiktok', 'share tiktok'], exclude: ['live'] },
+      'tt-cmt':         { label: 'Tăng bình luận Tiktok', keywords: ['bình luận tiktok', 'comment tiktok'], exclude: [] },
+      'fb-like-std':    { label: 'Tăng like bài viết FB', keywords: ['like bài viết', 'like fb'], exclude: ['vip', 'page'] },
+      'fb-like-vip':    { label: 'Tăng like bài viết FB VIP', keywords: ['like bài viết vip', 'like fb vip', 'like vip'], exclude: ['page'] },
+      'fb-follow-std':  { label: 'Tăng theo dõi FB', keywords: ['theo dõi fb', 'theo dõi facebook', 'sub fb'], exclude: ['vip'] },
+      'fb-follow-vip':  { label: 'Tăng theo dõi FB VIP', keywords: ['theo dõi fb vip', 'theo dõi facebook vip'], exclude: [] },
+      'fb-mem-std':     { label: 'Tăng thành viên nhóm FB', keywords: ['thành viên nhóm', 'member group'], exclude: ['vip'] },
+      'fb-share-ao':    { label: 'Share bài viết FB', keywords: ['share fb', 'share bài viết'], exclude: ['nhóm', 'group'] },
+      'fb-cmt':         { label: 'Tăng bình luận FB', keywords: ['bình luận fb', 'comment fb'], exclude: [] }
+    };
+
+    function loadServiceMap() {
+      try {
+        const raw = localStorage.getItem(SERVICE_MAP_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {};
+    }
+
+    function saveServiceMap(map) {
+      localStorage.setItem(SERVICE_MAP_STORAGE_KEY, JSON.stringify(map));
+    }
+
+    function matchTtcService(shopServiceId, ttcList) {
+      const rule = SERVICE_TTC_RULES[shopServiceId];
+      if (!rule || !Array.isArray(ttcList)) return null;
+      for (const item of ttcList) {
+        const n = String(item.name || '').toLowerCase();
+        const cat = String(item.category || '').toLowerCase();
+        const full = n + ' ' + cat;
+        const hasKw = rule.keywords.some(k => full.includes(k));
+        const hasEx = rule.exclude.some(ex => full.includes(ex));
+        if (hasKw && !hasEx) return item;
+      }
+      return null;
+    }
+
+    function renderApiServiceMap() {
+      const box = document.getElementById('apiServiceMapList');
+      const cntEl = document.getElementById('apiMappedCountDisplay');
+      if (!box) return;
+      const map = loadServiceMap();
+      const keys = Object.keys(SERVICE_TTC_RULES);
+      const mappedCount = keys.filter(k => map[k] && map[k].id).length;
+      if (cntEl) cntEl.textContent = `${mappedCount}/${keys.length}`;
+
+      box.innerHTML = keys.map(sid => {
+        const srv = SERVICES.find(x => x.id === sid);
+        const shopName = srv ? srv.name : sid;
+        const rule = SERVICE_TTC_RULES[sid];
+        const entry = map[sid] || {};
+        return `
+          <div class="p-2 rounded-xl bg-slate-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+            <div class="min-w-0">
+              <div class="font-bold text-white truncate">${shopName}</div>
+              <div class="text-cyan-300 truncate">→ TTC: ${entry.ttcName || rule.label}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-slate-400">ID:</span>
+              <input type="text" data-map-sid="${sid}" value="${entry.id || ''}" placeholder="Mã ID TTC" class="ttc-map-id-input w-24 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono text-[11px] focus:outline-none focus:border-cyan-500" />
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      box.querySelectorAll('.ttc-map-id-input').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const m = loadServiceMap();
+          const sid = inp.dataset.mapSid;
+          m[sid] = { ...(m[sid] || {}), id: inp.value.trim(), ttcName: m[sid]?.ttcName || SERVICE_TTC_RULES[sid].label };
+          saveServiceMap(m);
+          renderApiServiceMap();
+          showToast(`Đã lưu mã TTC cho ${sid}!`);
+        });
+      });
+    }
+
+    async function fetchAndMapTtcServices() {
+      const pool = loadApiPool();
+      if (!pool.accounts.length) {
+        showToast('Hãy thêm ít nhất 1 API Key v2 ở trên trước!', 'error');
+        return;
+      }
+      const idx = ensureValidActiveAccount(pool);
+      const acc = pool.accounts[idx >= 0 ? idx : 0];
+      setApiPoolLog('📡 Đang tải danh sách gói dịch vụ từ Tương Tác Chéo...');
+      try {
+        const list = await callProviderApi(pool, { key: acc.key, action: 'services' });
+        if (!Array.isArray(list)) {
+          const errMsg = list?.error || list?.mess || 'API không trả về danh sách dịch vụ (cần API Key v2)';
+          showToast(errMsg, 'error');
+          setApiPoolLog('❌ ' + errMsg);
+          return;
+        }
+        const map = loadServiceMap();
+        let count = 0;
+        Object.keys(SERVICE_TTC_RULES).forEach(sid => {
+          const matched = matchTtcService(sid, list);
+          if (matched) {
+            map[sid] = { id: String(matched.service), ttcName: matched.name };
+            count++;
+          }
+        });
+        saveServiceMap(map);
+        renderApiServiceMap();
+        showToast(`✅ Đã tự động ghép ${count} gói chuẩn theo Tương Tác Chéo!`);
+        setApiPoolLog(`✅ Đã tải ${list.length} gói từ TTC và tự ghép ${count} gói (Tim VIP → Tim TikTok 2, Follow VIP → Follow VIP...)`);
+      } catch (err) {
+        showToast(err.message.includes('Failed to fetch') ? 'Bị chặn CORS! Hãy dán Proxy Worker URL.' : err.message, 'error');
+        setApiPoolLog('❌ Lỗi tải gói: ' + err.message);
+      }
+    }
+
     async function pushOrderWithAutoApi(orderId) {
       const ord = state.orders.find(x => x.id === orderId);
       if (!ord) return;
@@ -3979,9 +4122,19 @@
         return;
       }
 
-      const serviceCode = prompt(`Nhập mã ID dịch vụ bên web nguồn cho đơn "${ord.serviceName}" (SL: ${ord.qty}):`, ord.apiServiceId || '');
-      if (!serviceCode || !serviceCode.trim()) return;
-      ord.apiServiceId = serviceCode.trim();
+      // Tự động lấy ID gói đã ghép tương ứng với gói khách đã đặt
+      const map = loadServiceMap();
+      let serviceCode = ord.apiServiceId || (map[ord.serviceId] && map[ord.serviceId].id) || '';
+      const targetHint = SERVICE_TTC_RULES[ord.serviceId]?.label || ord.serviceName;
+      if (!serviceCode) {
+        serviceCode = prompt(`Chưa có mã ID cho gói "${ord.serviceName}" (TTC: ${targetHint}).\nHãy bấm "📡 Tải & Ghép Gói TTC" hoặc nhập mã ID dịch vụ TTC tại đây:`, '');
+        if (!serviceCode || !serviceCode.trim()) return;
+        serviceCode = serviceCode.trim();
+        map[ord.serviceId] = { id: serviceCode, ttcName: targetHint };
+        saveServiceMap(map);
+        renderApiServiceMap();
+      }
+      ord.apiServiceId = serviceCode;
 
       let tried = 0;
       let startIdx = ensureValidActiveAccount(pool);
@@ -3993,14 +4146,18 @@
         if (typeof acc.coins === 'number' && acc.coins <= pool.minCoins) continue;
 
         try {
-          setApiPoolLog(`⏳ Đang đẩy đơn ${ord.id} bằng ${acc.name}...`);
-          const res = await callProviderApi(pool, {
+          setApiPoolLog(`⏳ Đang đẩy đơn ${ord.id} (${ord.serviceName} → TTC #${serviceCode}) | Link: ${ord.link} | SL: ${ord.qty} bằng ${acc.name}...`);
+          const payload = {
             key: acc.key,
             action: 'add',
-            service: serviceCode.trim(),
+            service: serviceCode,
             link: ord.link,
             quantity: ord.qty
-          });
+          };
+          if (ord.note && (ord.serviceId || '').includes('cmt')) {
+            payload.comments = ord.note;
+          }
+          const res = await callProviderApi(pool, payload);
 
           if (res && (res.order || res.id || res.status === 'success')) {
             pool.activeIndex = idx;
@@ -4010,14 +4167,13 @@
             saveState();
             await cloudPutOrder(ord);
             renderAdminPanel();
-            showToast(`✅ Đẩy đơn ${ord.id} thành công qua ${acc.name}!`);
-            setApiPoolLog(`✅ Đã đẩy đơn ${ord.id} qua ${acc.name} (Mã nguồn: ${res.order || res.id || 'OK'})`);
+            showToast(`✅ Đẩy đơn ${ord.id} (${targetHint}) thành công qua ${acc.name}!`);
+            setApiPoolLog(`✅ Đã đẩy đơn ${ord.id} (${targetHint}) qua ${acc.name} • Mã đơn TTC: ${res.order || res.id || 'OK'}`);
             return;
           }
 
           const errMsg = String(res.error || res.mess || res.msg || 'Lỗi không xác định');
           acc.lastError = errMsg;
-          // Nếu lỗi liên quan đến hết xu / không đủ số dư -> tự đổi sang acc kế tiếp
           if (/xu|tiền|balance|fund|credit|not enough|hết/i.test(errMsg)) {
             acc.status = 'low';
             acc.coins = 0;
@@ -4093,6 +4249,8 @@
         renderApiPool();
         setApiPoolLog('✅ Đã kiểm tra xong số xu toàn bộ acc!');
       });
+
+      document.getElementById('apiFetchServicesBtn')?.addEventListener('click', fetchAndMapTtcServices);
 
       document.getElementById('apiSwitchNextBtn')?.addEventListener('click', () => {
         const p = loadApiPool();
