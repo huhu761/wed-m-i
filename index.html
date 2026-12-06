@@ -894,11 +894,11 @@
 
       <form id="modalOrderForm" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Link cần xử lý / tăng tương tác</label>
+          <label id="modalLinkLabel" class="block text-xs font-semibold text-slate-300 mb-1.5">Link cần xử lý / tăng tương tác</label>
           <input id="modalLinkInput" type="text" required placeholder="Dán link bài viết hoặc Username/Email Locket..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Ghi chú / Nội dung bình luận (tùy chọn)</label>
+          <label id="modalNoteLabel" class="block text-xs font-semibold text-slate-300 mb-1.5">Ghi chú / Nội dung bình luận (tùy chọn)</label>
           <input id="modalNoteInput" type="text" placeholder="vd: Nhập nội dung comment nếu đặt gói bình luận..." class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
         </div>
 
@@ -2000,7 +2000,25 @@
 
       document.getElementById('modalServiceTitle').textContent = s.name;
       document.getElementById('modalServiceDesc').textContent = `${s.desc} (${s.priceDisplay})`;
-      document.getElementById('modalLinkInput').value = '';
+      const linkInput = document.getElementById('modalLinkInput');
+      const noteInput = document.getElementById('modalNoteInput');
+      const linkLabel = document.getElementById('modalLinkLabel');
+      const noteLabel = document.getElementById('modalNoteLabel');
+      linkInput.value = '';
+      noteInput.value = '';
+      if (s.platform === 'Locket Gold') {
+        linkLabel.textContent = 'Nhập Username Locket';
+        linkInput.placeholder = 'vd: minhanh.locket (chỉ cần Username Locket)';
+        noteLabel.textContent = 'Để lại TikTok hoặc Zalo để shop gửi link DNS';
+        noteInput.placeholder = 'vd: Zalo 09xx... hoặc @tiktok_cua_ban';
+        noteInput.required = true;
+      } else {
+        linkLabel.textContent = 'Link cần xử lý / tăng tương tác';
+        linkInput.placeholder = 'Dán link bài viết / tài khoản cần tăng...';
+        noteLabel.textContent = 'Ghi chú / Nội dung bình luận (tùy chọn)';
+        noteInput.placeholder = 'vd: Nhập nội dung comment nếu đặt gói bình luận...';
+        noteInput.required = false;
+      }
       document.getElementById('modalQtyHint').textContent = `Tối thiểu ${s.min.toLocaleString('vi-VN')} — Tối đa ${s.max.toLocaleString('vi-VN')}`;
 
       const range = document.getElementById('modalQtyRange');
