@@ -1414,6 +1414,7 @@
         if (Array.isArray(parsed.depositRequests)) state.depositRequests = parsed.depositRequests;
         if (parsed.currentUser) state.currentUser = parsed.currentUser;
         if (Array.isArray(parsed.spinHistory)) state.spinHistory = parsed.spinHistory;
+        if (parsed.bankConfig && parsed.bankConfig.accNo) state.bankConfig = parsed.bankConfig;
       }
     } catch (e) {}
 
@@ -1426,7 +1427,8 @@
           users: state.users,
           depositRequests: state.depositRequests,
           currentUser: state.currentUser,
-          spinHistory: state.spinHistory
+          spinHistory: state.spinHistory,
+          bankConfig: state.bankConfig
         }));
       } catch (e) {}
     }
@@ -1625,6 +1627,10 @@
         state.giftcodes = Object.values(data.giftcodes).filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0));
       } else if (data.giftcodes === null) {
         state.giftcodes = [];
+      }
+      if (data.settings && (data.settings.bankconfig || data.settings.bankConfig)) {
+        state.bankConfig = data.settings.bankconfig || data.settings.bankConfig;
+        if (typeof updateDepositQrDynamic === 'function') updateDepositQrDynamic();
       }
       if (data.settings && typeof data.settings.vuotlinkurl === 'string') {
         state.vuotLinkUrl = data.settings.vuotlinkurl;
@@ -4434,7 +4440,7 @@
         const accName = (document.getElementById('adminBankAccName').value.trim() || 'VO GIA HUY').toUpperCase();
         state.bankConfig = { bankCode, accNo, accName };
         saveState();
-        await cloudRequest('/settings/bankConfig', 'PUT', state.bankConfig);
+        await cloudRequest('/settings/bankconfig', 'PUT', state.bankConfig);
         updateDepositQrDynamic();
         showToast('Đã lưu STK nhận tiền tự động lên Cloud!');
       });
