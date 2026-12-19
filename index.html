@@ -27,6 +27,131 @@
     .animate-fade-up { animation: fadeUp 0.4s ease-out both; }
     .card-glow:hover { box-shadow: 0 12px 28px rgba(29, 78, 216, 0.12); transform: translateY(-2px); }
   </style>
+
+  <style id="gh-proxy-styles">
+    #tab-proxy { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; color: #0f172a; }
+    #tab-proxy .ghp-wrap { max-width: 1120px; margin: 0 auto; }
+    #tab-proxy .ghp-hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0e7490 100%);
+      color: #f8fafc; border-radius: 18px; padding: 18px 20px; margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    #tab-proxy .ghp-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 16px; }
+    @media (max-width: 880px) { #tab-proxy .ghp-grid { grid-template-columns: 1fr; } }
+    #tab-proxy .ghp-card {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    #tab-proxy .ghp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    #tab-proxy .ghp-title { font-size: 15px; font-weight: 800; color: #0f172a; }
+    #tab-proxy .ghp-badge {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;
+    }
+    #tab-proxy .ghp-modes, #tab-proxy .ghp-nodes, #tab-proxy .ghp-apps {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+    }
+    @media (max-width: 480px) { #tab-proxy .ghp-modes { grid-template-columns: 1fr; } }
+    #tab-proxy .ghp-mode, #tab-proxy .ghp-node, #tab-proxy .ghp-app {
+      background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 11px;
+      text-align: left; cursor: pointer; transition: 0.15s; color: #0f172a; font-family: inherit;
+    }
+    #tab-proxy .ghp-mode.active, #tab-proxy .ghp-node.active, #tab-proxy .ghp-app.active {
+      border-color: #0284c7; background: #f0f9ff; box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.2);
+    }
+    #tab-proxy .ghp-app { text-align: center; font-weight: 700; font-size: 12.5px; padding: 9px; }
+    #tab-proxy .ghp-switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 11px; padding: 9px 12px; margin-bottom: 8px;
+    }
+    #tab-proxy .ghp-btn {
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; padding: 9px 13px;
+      border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s;
+    }
+    #tab-proxy .ghp-btn-primary {
+      background: linear-gradient(135deg, #1d4ed8, #0284c7); border: none; color: #fff;
+      width: 100%; padding: 12px; font-size: 14px;
+    }
+    #tab-proxy .ghp-btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    #tab-proxy .ghp-sum-row {
+      display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px;
+      padding: 6px 0; border-bottom: 1px dashed #e2e8f0;
+    }
+    #tab-proxy .ghp-code {
+      background: #0f172a; color: #7dd3fc; border-radius: 10px; padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+      word-break: break-all; margin: 10px 0; max-height: 92px; overflow-y: auto;
+    }
+    #tab-proxy .ghp-input {
+      width: 100%; background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a;
+      border-radius: 8px; padding: 7px 9px; font-size: 12.5px; outline: none;
+    }
+    #tab-proxy .ghp-label { display: block; font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 3px; }
+    #ghpToast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; z-index: 9999; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    #ghpToast.hidden { display: none; }
+  </style>
+
+
+  <style id="gh-digital-styles">
+    #tab-digital { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; color: #0f172a; }
+    #tab-digital .ghd-wrap { max-width: 1120px; margin: 0 auto; }
+    #tab-digital .ghd-hero {
+      background: linear-gradient(135deg, #065f46 0%, #0f766e 55%, #0369a1 100%);
+      color: #fff; border-radius: 18px; padding: 20px 22px; margin-bottom: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      box-shadow: 0 10px 25px rgba(6, 95, 70, 0.18);
+    }
+    #tab-digital .ghd-card {
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    #tab-digital .ghd-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px;
+    }
+    #tab-digital .ghd-prod {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 15px; padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    #tab-digital .ghd-prod:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(15,23,42,.08); border-color: #10b981; }
+    #tab-digital .ghd-cat-btn {
+      padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; transition: 0.15s;
+    }
+    #tab-digital .ghd-cat-btn.active { background: #0f766e; border-color: #0f766e; color: #fff; }
+    #tab-digital .ghd-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 13px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; cursor: pointer;
+    }
+    #tab-digital .ghd-btn:hover { background: #e2e8f0; }
+    #tab-digital .ghd-btn-primary { background: #059669; border-color: #059669; color: #fff; }
+    #tab-digital .ghd-btn-primary:hover { background: #047857; }
+    #tab-digital .ghd-btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    #tab-digital .ghd-input {
+      width: 100%; padding: 8px 11px; border-radius: 10px; border: 1px solid #cbd5e1;
+      font-size: 13px; background: #fff; color: #0f172a; outline: none;
+    }
+    #tab-digital .ghd-input:focus { border-color: #059669; box-shadow: 0 0 0 2px rgba(5,150,105,0.16); }
+    #tab-digital .ghd-label { display: block; font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 4px; }
+    #tab-digital .ghd-pill {
+      display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;
+    }
+    #tab-digital .ghd-warn {
+      background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; border-radius: 12px;
+      padding: 10px 12px; font-size: 12px; line-height: 1.45;
+    }
+    #tab-digital .ghd-admin-row {
+      margin-top: 6px; padding-top: 6px; border-top: 1px dashed #cbd5e1;
+      font-size: 11.5px; color: #475569; display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-blue-700 selection:text-white">
 
@@ -65,6 +190,8 @@
           <span id="navOrderCount" class="text-xs px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300">3</span>
         </button>
         <button data-tab="event" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-colors text-amber-600 hover:text-amber-700 flex items-center gap-1">🎡 Sự kiện</button>
+        <button data-tab="proxy" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-colors text-cyan-700 hover:text-cyan-800 flex items-center gap-1">🛡️ Proxy / DNS</button>
+          <button data-tab="digital" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors text-emerald-700 hover:text-emerald-800 flex items-center gap-1.5">🛍️ Tài Khoản Số</button>
         <button data-tab="faq" class="nav-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors text-slate-600 hover:text-slate-900">Chính sách</button>
       </nav>
 
@@ -109,6 +236,8 @@
       <button data-tab="calculator" class="nav-tab-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 bg-slate-800/70">Tính giá nhanh</button>
       <button data-tab="orders" class="nav-tab-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 bg-slate-800/70">Tra cứu đơn</button>
       <button data-tab="event" class="nav-tab-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-amber-300 bg-slate-800/70">🎡 Sự kiện</button>
+      <button data-tab="proxy" class="nav-tab-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-cyan-300 bg-slate-800/70">🛡️ Proxy / DNS</button>
+      <button data-tab="digital" class="nav-tab-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-300 bg-slate-800/70">🛍️ Tài Khoản Số</button>
       <button data-tab="faq" class="nav-tab-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 bg-slate-800/70">Chính sách</button>
     </div>
   </header>
@@ -520,6 +649,262 @@
         </div>
       </div>
     </section>
+  
+    <!-- TAB: PROXY & DNS FREE HUB -->
+    <section id="tab-proxy" class="hidden py-6 px-3 sm:px-5">
+      <div class="ghp-wrap">
+        <div class="ghp-hero">
+          <div>
+            <div style="font-size:19px;font-weight:800;">🛡️ Gia Huy Proxy & DNS Shield</div>
+            <div style="font-size:12.5px;color:#cbd5e1;margin-top:2px;">Chọn chức năng ngay trên Shop → Chuyển thẳng sang app proxy hoặc tải cấu hình DNS 0đ.</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.22);padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;">⏱ <span id="ghpTimer">12:00:00</span></span>
+            <button type="button" id="ghpToggleTimer" class="ghp-btn ghp-btn-sm" style="background:#f59e0b;color:#0f172a;border:none;">⏸ Tạm dừng</button>
+          </div>
+        </div>
+
+        <div class="ghp-grid">
+          <div>
+            <div class="ghp-card">
+              <div class="ghp-head">
+                <div class="ghp-title">1. Chọn chức năng proxy</div>
+                <span class="ghp-badge">Hỗ trợ NextDNS / AdGuard Free</span>
+              </div>
+              <div class="ghp-modes">
+                <button type="button" class="ghp-mode active" data-ghp-mode="shield">
+                  <div style="font-size:18px;">🛡️</div>
+                  <div style="font-size:13.5px;font-weight:800;">Lọc QC & Chặn Scam</div>
+                  <div style="font-size:11.5px;color:#64748b;">DNS DoH siêu nhẹ, chặn quảng cáo & web lừa đảo.</div>
+                </button>
+                <button type="button" class="ghp-mode" data-ghp-mode="game">
+                  <div style="font-size:18px;">🎮</div>
+                  <div style="font-size:13.5px;font-weight:800;">Ổn định Ping / Game</div>
+                  <div style="font-size:11.5px;color:#64748b;">Đi qua Proxy/VPS riêng gần cụm server game.</div>
+                </button>
+                <button type="button" class="ghp-mode" data-ghp-mode="combo">
+                  <div style="font-size:18px;">⚡</div>
+                  <div style="font-size:13.5px;font-weight:800;">Combo All-in-One</div>
+                  <div style="font-size:11.5px;color:#64748b;">Vừa lọc QC/scam vừa định tuyến node riêng.</div>
+                </button>
+                <button type="button" class="ghp-mode" data-ghp-mode="focus">
+                  <div style="font-size:18px;">📚</div>
+                  <div style="font-size:13.5px;font-weight:800;">Tập trung / Gia đình</div>
+                  <div style="font-size:11.5px;color:#64748b;">Lọc thêm MXH giải trí & web 18+ / cá độ.</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="ghp-card">
+              <div class="ghp-head">
+                <div class="ghp-title">2. Chọn cụm máy chủ (Node)</div>
+                <span class="ghp-badge" style="background:#fef3c7;color:#b45309;border-color:#fde68a;">Ping minh họa</span>
+              </div>
+              <div class="ghp-nodes" id="ghpNodes"></div>
+            </div>
+
+            <div class="ghp-card">
+              <div class="ghp-head">
+                <div class="ghp-title">3. Cấu hình Server Proxy / NextDNS (tự lưu)</div>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <button type="button" class="ghp-btn ghp-btn-sm" id="ghpPresetAdg">AdGuard Free</button>
+                  <button type="button" class="ghp-btn ghp-btn-sm" id="ghpPresetFam">AdGuard Gia đình</button>
+                  <button type="button" class="ghp-btn ghp-btn-sm" id="ghpPresetNext">NextDNS</button>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                <div>
+                  <label class="ghp-label">DoH Free (NextDNS / AdGuard)</label>
+                  <input id="ghpDoh" class="ghp-input" type="text" placeholder="dns.adguard-dns.com" />
+                </div>
+                <div>
+                  <label class="ghp-label">Mã khách (Client ID)</label>
+                  <input id="ghpClientId" class="ghp-input" type="text" placeholder="GH-8821" />
+                </div>
+                <div>
+                  <label class="ghp-label">Host/IP Proxy VPS (nếu có)</label>
+                  <input id="ghpHost" class="ghp-input" type="text" placeholder="proxy.example.com" />
+                </div>
+                <div>
+                  <label class="ghp-label">Port / Giao thức</label>
+                  <div style="display:flex;gap:5px;">
+                    <input id="ghpPort" class="ghp-input" type="number" placeholder="1080" style="width:55%;" />
+                    <select id="ghpProto" class="ghp-input" style="width:45%;">
+                      <option value="socks5">SOCKS5</option>
+                      <option value="http">HTTP</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="ghp-label">User Proxy</label>
+                  <input id="ghpUser" class="ghp-input" type="text" placeholder="giahuy_user" />
+                </div>
+                <div>
+                  <label class="ghp-label">Pass Proxy</label>
+                  <input id="ghpPass" class="ghp-input" type="text" placeholder="matkhau123" />
+                </div>
+              </div>
+              <button type="button" id="ghpSaveCfg" class="ghp-btn ghp-btn-sm" style="background:#0f172a;color:#fff;border:none;">💾 Lưu thông tin server</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="ghp-card">
+              <div class="ghp-head">
+                <div class="ghp-title">4. Chọn app & Kết nối ngay</div>
+                <span class="ghp-badge" id="ghpIdBadge">ID: GH-8821</span>
+              </div>
+              <div class="ghp-apps" style="margin-bottom:10px;">
+                <button type="button" class="ghp-app active" data-ghp-app="shadowrocket">🚀 Shadowrocket</button>
+                <button type="button" class="ghp-app" data-ghp-app="singbox">📦 Sing-box</button>
+                <button type="button" class="ghp-app" data-ghp-app="clash">🐱 Clash / Stash</button>
+                <button type="button" class="ghp-app" data-ghp-app="wireguard">🛡️ DNS / WG</button>
+              </div>
+
+              <div class="ghp-switch-row">
+                <div><b style="font-size:12.5px;">Chặn QC & Tracker</b></div>
+                <input type="checkbox" id="ghpSwAds" checked />
+              </div>
+              <div class="ghp-switch-row">
+                <div><b style="font-size:12.5px;">Chặn web lừa đảo / Scam</b></div>
+                <input type="checkbox" id="ghpSwScam" checked />
+              </div>
+              <div class="ghp-switch-row">
+                <div><b style="font-size:12.5px;">Chế độ Gia đình (lọc 18+)</b></div>
+                <input type="checkbox" id="ghpSwFamily" />
+              </div>
+
+              <div style="margin:10px 0;">
+                <div class="ghp-sum-row"><span style="color:#64748b;">Chế độ</span><b id="ghpSumMode">Lọc QC & Chặn Scam</b></div>
+                <div class="ghp-sum-row"><span style="color:#64748b;">Node</span><b id="ghpSumNode">Việt Nam (HCM)</b></div>
+                <div class="ghp-sum-row"><span style="color:#64748b;">Private DNS Android</span><b id="ghpSumAndroid" style="color:#0284c7;">dns.adguard-dns.com</b></div>
+              </div>
+
+              <a id="ghpOpenApp" href="#" class="ghp-btn ghp-btn-primary">🚀 Mở Shadowrocket & Chạy Proxy</a>
+
+              <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+                <button type="button" id="ghpCopy" class="ghp-btn ghp-btn-sm" style="flex:1;">📋 Copy Link</button>
+                <button type="button" id="ghpDlDns" class="ghp-btn ghp-btn-sm" style="flex:1;">🍎 Tải DNS iOS</button>
+              </div>
+
+              <div class="ghp-code" id="ghpUriPreview"></div>
+              <div style="font-size:11.5px;color:#64748b;line-height:1.45;">
+                <b>Mẹo chạy 0đ ngay:</b> Dùng mặc định <code>dns.adguard-dns.com</code> hoặc tạo ID miễn phí tại <code>nextdns.io</code> dán vào ô DoH rồi tải file <b>DNS iOS (.mobileconfig)</b> / copy dòng <b>Private DNS Android</b>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: TÀI KHOẢN SỐ & TẠP HOÁ API -->
+    <section id="tab-digital" class="hidden py-6 px-3 sm:px-5">
+      <div class="ghd-wrap space-y-4">
+        <div class="ghd-hero">
+          <div>
+            <div style="font-size:20px;font-weight:800;letter-spacing:-0.02em;">🛍️ Kho Tài Khoản Số & Phần Mềm Bản Quyền</div>
+            <div style="font-size:13px;opacity:0.92;margin-top:3px;">Đồng bộ nguồn <strong>Tạp Hoá Giá Rẻ (api.nam.qzz.io)</strong> • Tự động tính giá bán theo % lãi • Đặt nhanh qua Zalo</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="ghd-pill" style="background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.35);">
+              <span id="ghdCountBadge">0 sản phẩm</span>
+            </span>
+            <button type="button" id="ghdToggleCostBtn" class="ghd-btn ghd-btn-sm" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.35);">👁️ Hiện giá gốc & lãi (Admin)</button>
+          </div>
+        </div>
+
+        <!-- Search & Categories -->
+        <div class="ghd-card space-y-3">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <input id="ghdSearch" type="text" class="ghd-input" style="flex:1;min-width:210px;" placeholder="Tìm nhanh: ChatGPT, CapCut, Adobe, Spotify, Hotmail, Grok..." />
+            <div style="display:flex;gap:6px;flex-wrap:wrap;" id="ghdCats">
+              <button type="button" data-ghd-cat="all" class="ghd-cat-btn active">Tất cả</button>
+              <button type="button" data-ghd-cat="AI & Dev" class="ghd-cat-btn">AI & Dev</button>
+              <button type="button" data-ghd-cat="Thiết kế & Video" class="ghd-cat-btn">Thiết kế & Video</button>
+              <button type="button" data-ghd-cat="Giải trí" class="ghd-cat-btn">Giải trí</button>
+              <button type="button" data-ghd-cat="Email & Khác" class="ghd-cat-btn">Email & Khác</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="ghdGrid" class="ghd-grid"></div>
+
+        <!-- Admin API Settings Collapsible -->
+        <details class="ghd-card" id="ghdApiDetails">
+          <summary style="cursor:pointer;font-weight:800;font-size:14.5px;color:#0f172a;user-select:none;">
+            ⚙️ Kết nối API nguồn & Chỉnh % Lãi bán ra (Chỉ lưu trên máy bạn)
+          </summary>
+          <div class="mt-4 space-y-4">
+            <div class="ghd-warn">
+              <strong>⚠️ Lưu ý bảo mật:</strong> Mã token <code>trum_res...</code> <strong>KHÔNG</strong> được gắn cứng vào file HTML này để tránh lộ khi up lên GitHub Pages. Token bạn dán bên dưới chỉ lưu cục bộ trong <code>localStorage</code> trình duyệt của bạn. Nếu token từng bị gửi ra ngoài, hãy bấm <strong>"Reset API token"</strong> trong bot Telegram ngay sau khi test.
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+              <div>
+                <label class="ghd-label">Base URL API nguồn</label>
+                <input id="ghdBaseUrl" type="url" class="ghd-input" placeholder="https://api.nam.qzz.io" />
+              </div>
+              <div>
+                <label class="ghd-label">API Token (Bearer — chỉ lưu máy bạn)</label>
+                <input id="ghdToken" type="password" class="ghd-input" placeholder="Dán token trum_res... vào đây" />
+              </div>
+              <div>
+                <label class="ghd-label">Proxy Cloudflare Worker (tuỳ chọn, vượt CORS)</label>
+                <input id="ghdProxyUrl" type="url" class="ghd-input" placeholder="Để trống hoặc https://xxx.workers.dev" />
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;">
+              <div>
+                <label class="ghd-label">Đường dẫn lấy sản phẩm</label>
+                <input id="ghdProductsPath" type="text" class="ghd-input" value="/api/products" placeholder="/api/products" />
+              </div>
+              <div>
+                <label class="ghd-label">Đường dẫn kiểm tra số dư</label>
+                <input id="ghdBalancePath" type="text" class="ghd-input" value="/api/balance" placeholder="/api/balance" />
+              </div>
+              <div>
+                <label class="ghd-label">Cách tính lời bán ra</label>
+                <select id="ghdMarkupMode" class="ghd-input">
+                  <option value="percent">Tăng theo phần trăm (%)</option>
+                  <option value="fixed">Cộng thêm tiền cố định (VNĐ)</option>
+                </select>
+              </div>
+              <div>
+                <label class="ghd-label">Mức lời (<span id="ghdMarkupUnit">%</span>)</label>
+                <input id="ghdMarkupValue" type="number" min="0" step="1" value="25" class="ghd-input" />
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              <span style="font-size:12px;color:#475569;font-weight:700;">Chọn nhanh lãi:</span>
+              <button type="button" data-ghd-preset="percent:15" class="ghd-btn ghd-btn-sm">+15%</button>
+              <button type="button" data-ghd-preset="percent:25" class="ghd-btn ghd-btn-sm">+25%</button>
+              <button type="button" data-ghd-preset="percent:35" class="ghd-btn ghd-btn-sm">+35%</button>
+              <button type="button" data-ghd-preset="percent:50" class="ghd-btn ghd-btn-sm">+50%</button>
+              <button type="button" data-ghd-preset="fixed:10000" class="ghd-btn ghd-btn-sm">+10.000đ</button>
+              <button type="button" data-ghd-preset="fixed:20000" class="ghd-btn ghd-btn-sm">+20.000đ</button>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" id="ghdSaveBtn" class="ghd-btn ghd-btn-primary">💾 Lưu cấu hình & Tính lại giá</button>
+              <button type="button" id="ghdFetchProductsBtn" class="ghd-btn">📡 Tải sản phẩm từ API</button>
+              <button type="button" id="ghdCheckBalanceBtn" class="ghd-btn">💰 Xem số dư bot</button>
+              <button type="button" id="ghdResetSampleBtn" class="ghd-btn">🔄 Khôi phục 9 gói từ ảnh</button>
+              <button type="button" id="ghdCopyWorkerBtn" class="ghd-btn">📋 Copy code Worker giấu Token</button>
+            </div>
+
+            <div id="ghdStatus" style="font-size:12.5px;color:#334155;background:#f1f5f9;border-radius:10px;padding:9px 12px;">
+              Đang hiển thị 9 sản phẩm mẫu lấy trực tiếp từ ảnh bảng giá bot Tạp Hoá Giá Rẻ. Dán token của bạn rồi bấm <strong>Tải sản phẩm từ API</strong> để đồng bộ toàn bộ 147 sản phẩm.
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <div id="ghpToast" class="hidden"></div>
+
   </main>
 
   <!-- Footer -->
@@ -1723,7 +2108,7 @@
     // --- TAB NAVIGATION ---
     function switchTab(tabName) {
       state.activeTab = tabName;
-      ['catalog', 'calculator', 'orders', 'event', 'faq'].forEach(t => {
+      ['catalog', 'calculator', 'orders', 'event', 'proxy', 'digital', 'faq'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
       });
       document.querySelectorAll('.nav-tab').forEach(btn => {
@@ -4454,5 +4839,513 @@
     })();
 
   </script>
+
+  <script id="gh-proxy-script">
+    (function () {
+      const CFG_KEY = "gh_shop_proxy_cfg_v1";
+      const MODES = {
+        shield: { name: "Lọc QC & Chặn Scam", tag: "SHIELD" },
+        game: { name: "Ổn định Ping / Game", tag: "GAME" },
+        combo: { name: "Combo All-in-One", tag: "COMBO" },
+        focus: { name: "Tập trung / Gia đình", tag: "FOCUS" }
+      };
+      const NODES = [
+        { id: "vn", name: "Việt Nam (HCM)", ping: "18 ms" },
+        { id: "sg", name: "Singapore (SG)", ping: "34 ms" },
+        { id: "hk", name: "Hong Kong (HK)", ping: "42 ms" },
+        { id: "jp", name: "Nhật Bản (JP)", ping: "68 ms" }
+      ];
+      const APPS = { shadowrocket: "Shadowrocket", singbox: "Sing-box", clash: "Clash / Stash", wireguard: "DNS / WG" };
+      const defaults = { doh: "dns.adguard-dns.com", clientId: "GH-8821", host: "proxy.example.com", port: "1080", proto: "socks5", user: "", pass: "" };
+      let cfg = Object.assign({}, defaults);
+      try { const saved = JSON.parse(localStorage.getItem(CFG_KEY) || "{}"); Object.assign(cfg, saved); } catch (e) {}
+
+      let curMode = "shield", curNode = "vn", curApp = "shadowrocket", remSec = 12 * 3600, running = true;
+
+      function toast(msg) {
+        const el = document.getElementById("ghpToast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.add("hidden"), 2500);
+      }
+
+      function buildDoh() {
+        const raw = (cfg.doh || "dns.adguard-dns.com").trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+        const fam = document.getElementById("ghpSwFamily").checked;
+        if (raw.startsWith("dns.nextdns.io/")) return `https://${raw}?device_name=${encodeURIComponent(cfg.clientId + "-" + curMode)}`;
+        if (raw === "dns.adguard-dns.com" || raw === "family.adguard-dns.com" || raw === "unfiltered.adguard-dns.com") {
+          return fam ? "https://family.adguard-dns.com/dns-query" : `https://${raw}/dns-query`;
+        }
+        return raw.includes("/dns-query") ? `https://${raw}` : `https://${raw}/dns-query/${encodeURIComponent(cfg.clientId)}-${curMode}`;
+      }
+
+      function buildDeepLink() {
+        const doh = buildDoh();
+        const name = encodeURIComponent(`GiaHuy-${MODES[curMode].tag}-${curNode.toUpperCase()}`);
+        const scheme = cfg.proto === "http" ? "http" : "socks";
+        const auth = cfg.user ? `${encodeURIComponent(cfg.user)}:${encodeURIComponent(cfg.pass)}@` : "";
+        const rawProxy = `${scheme}://${auth}${cfg.host}:${cfg.port}#${name}`;
+        if (curApp === "shadowrocket") {
+          if (curMode === "shield" || curMode === "focus") return `shadowrocket://config/add/${encodeURIComponent(doh)}`;
+          return `shadowrocket://add/${btoa(unescape(encodeURIComponent(rawProxy)))}`;
+        }
+        if (curApp === "singbox") return `sing-box://import-remote-profile?url=${encodeURIComponent(doh)}#${name}`;
+        if (curApp === "clash") return `clash://install-config?url=${encodeURIComponent(doh)}&name=${name}`;
+        return doh;
+      }
+
+      function renderNodes() {
+        const wrap = document.getElementById("ghpNodes");
+        if (!wrap) return;
+        wrap.innerHTML = "";
+        NODES.forEach(n => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "ghp-node" + (curNode === n.id ? " active" : "");
+          b.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;"><span>${n.name}</span><span style="color:#16a34a;">${n.ping}</span></div>`;
+          b.addEventListener("click", () => { curNode = n.id; render(); });
+          wrap.appendChild(b);
+        });
+      }
+
+      function render() {
+        document.querySelectorAll("[data-ghp-mode]").forEach(b => b.classList.toggle("active", b.dataset.ghpMode === curMode));
+        document.querySelectorAll("[data-ghp-app]").forEach(b => b.classList.toggle("active", b.dataset.ghpApp === curApp));
+        const link = buildDeepLink();
+        const dohClean = (cfg.doh || "dns.adguard-dns.com").trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+        const fam = document.getElementById("ghpSwFamily").checked;
+        document.getElementById("ghpIdBadge").textContent = "ID: " + cfg.clientId;
+        document.getElementById("ghpSumMode").textContent = MODES[curMode].name;
+        document.getElementById("ghpSumNode").textContent = (NODES.find(x => x.id === curNode) || NODES[0]).name;
+        document.getElementById("ghpSumAndroid").textContent = dohClean.startsWith("dns.nextdns.io/")
+          ? `${dohClean.split("/")[1]}.dns.nextdns.io`
+          : (fam && dohClean === "dns.adguard-dns.com" ? "family.adguard-dns.com" : dohClean.split("/")[0]);
+        document.getElementById("ghpUriPreview").textContent = link;
+        const openBtn = document.getElementById("ghpOpenApp");
+        openBtn.href = link;
+        openBtn.textContent = `🚀 Mở ${APPS[curApp]} & Chạy Proxy`;
+        renderNodes();
+      }
+
+      function syncInputs() {
+        document.getElementById("ghpDoh").value = cfg.doh;
+        document.getElementById("ghpClientId").value = cfg.clientId;
+        document.getElementById("ghpHost").value = cfg.host;
+        document.getElementById("ghpPort").value = cfg.port;
+        document.getElementById("ghpProto").value = cfg.proto;
+        document.getElementById("ghpUser").value = cfg.user;
+        document.getElementById("ghpPass").value = cfg.pass;
+      }
+
+      document.querySelectorAll("[data-ghp-mode]").forEach(b => b.addEventListener("click", () => {
+        curMode = b.dataset.ghpMode;
+        if (curMode === "focus") document.getElementById("ghpSwFamily").checked = true;
+        render();
+      }));
+      document.querySelectorAll("[data-ghp-app]").forEach(b => b.addEventListener("click", () => { curApp = b.dataset.ghpApp; render(); }));
+      ["ghpSwAds", "ghpSwScam", "ghpSwFamily"].forEach(id => document.getElementById(id).addEventListener("change", render));
+      document.getElementById("ghpPresetAdg").addEventListener("click", () => { document.getElementById("ghpDoh").value = "dns.adguard-dns.com"; });
+      document.getElementById("ghpPresetFam").addEventListener("click", () => { document.getElementById("ghpDoh").value = "family.adguard-dns.com"; });
+      document.getElementById("ghpPresetNext").addEventListener("click", () => { document.getElementById("ghpDoh").value = "dns.nextdns.io/THAY_ID_CUA_BAN"; });
+      document.getElementById("ghpSaveCfg").addEventListener("click", () => {
+        cfg.doh = (document.getElementById("ghpDoh").value || "").trim() || defaults.doh;
+        cfg.clientId = (document.getElementById("ghpClientId").value || "").trim() || defaults.clientId;
+        cfg.host = (document.getElementById("ghpHost").value || "").trim() || defaults.host;
+        cfg.port = (document.getElementById("ghpPort").value || "").trim() || defaults.port;
+        cfg.proto = document.getElementById("ghpProto").value;
+        cfg.user = (document.getElementById("ghpUser").value || "").trim();
+        cfg.pass = (document.getElementById("ghpPass").value || "").trim();
+        try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+        render();
+        toast("Đã lưu cấu hình Proxy / DNS!");
+      });
+      document.getElementById("ghpCopy").addEventListener("click", async () => {
+        const txt = buildDeepLink();
+        try { await navigator.clipboard.writeText(txt); } catch (e) {
+          const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+        }
+        toast("Đã copy link kết nối!");
+      });
+      document.getElementById("ghpDlDns").addEventListener("click", () => {
+        const doh = buildDoh();
+        const u1 = "GH-" + Math.random().toString(16).slice(2, 10).toUpperCase();
+        const u2 = "PL-" + Math.random().toString(16).slice(2, 10).toUpperCase();
+        const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>PayloadContent</key><array><dict><key>DNSSettings</key><dict><key>DNSProtocol</key><string>HTTPS</string><key>ServerURL</key><string>${doh}</string></dict><key>PayloadDisplayName</key><string>Gia Huy DNS (${cfg.clientId})</string><key>PayloadIdentifier</key><string>com.giahuy.dns.${u1}</string><key>PayloadType</key><string>com.apple.dnsSettings.managed</string><key>PayloadUUID</key><string>${u1}</string><key>PayloadVersion</key><integer>1</integer></dict></array><key>PayloadDisplayName</key><string>Gia Huy DNS Shield</string><key>PayloadIdentifier</key><string>com.giahuy.cfg.${u2}</string><key>PayloadType</key><string>Configuration</string><key>PayloadUUID</key><string>${u2}</string><key>PayloadVersion</key><integer>1</integer></dict></plist>`;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([xml], { type: "application/x-apple-aspen-config" }));
+        a.download = `GiaHuy-DNS-${cfg.clientId}.mobileconfig`;
+        a.click();
+        toast("Đã tải hồ sơ DNS DoH cho iOS!");
+      });
+      document.getElementById("ghpToggleTimer").addEventListener("click", () => {
+        running = !running;
+        document.getElementById("ghpToggleTimer").textContent = running ? "⏸ Tạm dừng" : "▶ Tiếp tục";
+      });
+      setInterval(() => {
+        if (!running || remSec <= 0) return;
+        remSec--;
+        const h = String(Math.floor(remSec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((remSec % 3600) / 60)).padStart(2, "0");
+        const s = String(remSec % 60).padStart(2, "0");
+        const el = document.getElementById("ghpTimer");
+        if (el) el.textContent = `${h}:${m}:${s}`;
+      }, 1000);
+
+      syncInputs();
+      render();
+    })();
+  </script>
+
+
+  <script id="gh-digital-script">
+    (function () {
+      const CFG_KEY = "gh_digital_cfg_v1";
+      const PRODS_KEY = "gh_digital_products_v1";
+      const ZALO_PHONE = "0982960774";
+
+      const SAMPLE_PRODUCTS = [
+        { id: "sample_hotmail", name: "Hotmail Trusted - OAuth2 [IMAP]", category: "Email & Khác", costVnd: 562, stock: null, warranty: "Theo quy định nguồn", icon: "📧" },
+        { id: "sample_yahoo", name: "Mail Yahoo 2FA (Login được Google)", category: "Email & Khác", costVnd: 31000, stock: null, warranty: "Theo quy định nguồn", icon: "📮" },
+        { id: "sample_spotify", name: "Link Kích Hoạt Spotify Premium", category: "Giải trí", costVnd: 89000, stock: null, warranty: "Theo quy định nguồn", icon: "🎧" },
+        { id: "sample_picsart", name: "Picsart Pro 7 Ngày BHF", category: "Thiết kế & Video", costVnd: 30000, stock: null, warranty: "BHF (Full bảo hành)", icon: "🎨" },
+        { id: "sample_capcut", name: "CapCut Pro 30D Full Date - BHF", category: "Thiết kế & Video", costVnd: 69000, stock: null, warranty: "BHF (Full bảo hành)", icon: "🎬" },
+        { id: "sample_chatgpt", name: "ChatGPT Plus 1 Tháng Riêng Tư", category: "AI & Dev", costVnd: 96000, stock: null, warranty: "Theo quy định nguồn", icon: "🤖" },
+        { id: "sample_minimax", name: "Minimax Redeem 131K Credit", category: "AI & Dev", costVnd: 130000, stock: null, warranty: "Theo quy định nguồn", icon: "✨" },
+        { id: "sample_grok", name: "Grok + Cursor Premium 14 - 24 Ngày", category: "AI & Dev", costVnd: 173000, stock: null, warranty: "Theo quy định nguồn", icon: "⚡" },
+        { id: "sample_adobe", name: "(Gói chính hãng) Adobe Full Apps", category: "Thiết kế & Video", costVnd: 850000, stock: null, warranty: "Chính hãng", icon: "🖌️" }
+      ];
+
+      const defaultCfg = {
+        baseUrl: "https://api.nam.qzz.io",
+        token: "",
+        proxyUrl: "",
+        productsPath: "/api/products",
+        balancePath: "/api/balance",
+        markupMode: "percent",
+        markupValue: 25
+      };
+
+      let cfg = { ...defaultCfg };
+      try {
+        const saved = JSON.parse(localStorage.getItem(CFG_KEY) || "null");
+        if (saved && typeof saved === "object") cfg = { ...defaultCfg, ...saved };
+      } catch (e) {}
+
+      let products = SAMPLE_PRODUCTS.slice();
+      try {
+        const savedP = JSON.parse(localStorage.getItem(PRODS_KEY) || "null");
+        if (Array.isArray(savedP) && savedP.length) products = savedP;
+      } catch (e) {}
+
+      let activeCat = "all";
+      let showCost = false;
+
+      function fmtVnd(n) {
+        return Math.round(Number(n) || 0).toLocaleString("vi-VN") + "đ";
+      }
+
+      function calcSellPrice(cost) {
+        const c = Number(cost) || 0;
+        if (c <= 0) return 0;
+        const val = Number(cfg.markupValue) || 0;
+        let raw = cfg.markupMode === "fixed" ? c + val : c * (1 + val / 100);
+        if (c >= 5000) raw = Math.ceil(raw / 1000) * 1000;
+        else raw = Math.ceil(raw / 100) * 100;
+        return raw;
+      }
+
+      function guessCategory(name) {
+        const s = String(name || "").toLowerCase();
+        if (/chatgpt|gpt|gemini|claude|grok|cursor|minimax|heygen|suno|veo|lovable|genspark|leonardo|eleven|elevan|gamma/.test(s)) return "AI & Dev";
+        if (/capcut|adobe|canva|picsart|figma|meitu|wink|xingtu|photoroom/.test(s)) return "Thiết kế & Video";
+        if (/spotify|netflix|vieon|galaxy|youtube|tiktok/.test(s)) return "Giải trí";
+        return "Email & Khác";
+      }
+
+      function guessIcon(cat, name) {
+        const s = String(name || "").toLowerCase();
+        if (/mail|gmail|yahoo|outlook|hotmail/.test(s)) return "📧";
+        if (/spotify|music/.test(s)) return "🎧";
+        if (/netflix|vieon|galaxy/.test(s)) return "📺";
+        if (/capcut|veo|heygen/.test(s)) return "🎬";
+        if (/adobe|canva|picsart|figma|photoroom|meitu/.test(s)) return "🎨";
+        if (/chatgpt|gpt|gemini|grok|cursor|minimax/.test(s)) return "🤖";
+        if (/vpn|proxy|nord|express|hma|surfshark|proton/.test(s)) return "🛡️";
+        if (cat === "AI & Dev") return "✨";
+        if (cat === "Thiết kế & Video") return "🖌️";
+        if (cat === "Giải trí") return "🎵";
+        return "📦";
+      }
+
+      function setStatus(htmlText) {
+        const el = document.getElementById("ghdStatus");
+        if (el) el.innerHTML = htmlText;
+      }
+
+      function showToast(msg) {
+        if (typeof window.showToast === "function") {
+          try { window.showToast(msg); return; } catch (e) {}
+        }
+        setStatus(msg);
+      }
+
+      function syncInputs() {
+        const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+        setVal("ghdBaseUrl", cfg.baseUrl);
+        setVal("ghdToken", cfg.token);
+        setVal("ghdProxyUrl", cfg.proxyUrl);
+        setVal("ghdProductsPath", cfg.productsPath);
+        setVal("ghdBalancePath", cfg.balancePath);
+        setVal("ghdMarkupMode", cfg.markupMode);
+        setVal("ghdMarkupValue", cfg.markupValue);
+        const unit = document.getElementById("ghdMarkupUnit");
+        if (unit) unit.textContent = cfg.markupMode === "fixed" ? "VNĐ" : "%";
+      }
+
+      function saveCfgFromInputs() {
+        const getVal = id => (document.getElementById(id)?.value || "").trim();
+        cfg.baseUrl = getVal("ghdBaseUrl").replace(/\/+$/, "") || defaultCfg.baseUrl;
+        cfg.token = getVal("ghdToken");
+        cfg.proxyUrl = getVal("ghdProxyUrl").replace(/\/+$/, "");
+        cfg.productsPath = getVal("ghdProductsPath") || "/api/products";
+        cfg.balancePath = getVal("ghdBalancePath") || "/api/balance";
+        cfg.markupMode = document.getElementById("ghdMarkupMode")?.value || "percent";
+        cfg.markupValue = Math.max(0, Number(document.getElementById("ghdMarkupValue")?.value) || 0);
+        try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+        syncInputs();
+        renderGrid();
+      }
+
+      function escHtml(s) {
+        return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function renderGrid() {
+        const grid = document.getElementById("ghdGrid");
+        const countBadge = document.getElementById("ghdCountBadge");
+        if (!grid) return;
+
+        const q = (document.getElementById("ghdSearch")?.value || "").trim().toLowerCase();
+        const filtered = products.filter(p => {
+          const catOk = activeCat === "all" || p.category === activeCat;
+          const qOk = !q || (p.name + " " + p.category + " " + (p.warranty || "")).toLowerCase().includes(q);
+          return catOk && qOk;
+        });
+
+        if (countBadge) countBadge.textContent = `${filtered.length} / ${products.length} sản phẩm`;
+
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="ghd-card" style="grid-column:1/-1;text-align:center;color:#64748b;padding:28px;">Không tìm thấy sản phẩm phù hợp. Thử đổi từ khoá hoặc chọn "Tất cả".</div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(p => {
+          const cost = Number(p.costVnd) || 0;
+          const sell = calcSellPrice(cost);
+          const profit = Math.max(0, sell - cost);
+          const stockText = (p.stock === null || p.stock === undefined) ? "Sẵn hàng" : (p.stock > 0 ? `Còn ${p.stock}` : "Hết hàng");
+          return `
+            <div class="ghd-prod">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+                  <span class="ghd-pill">${escHtml(p.icon || "📦")} ${escHtml(p.category)}</span>
+                  <span style="font-size:11px;font-weight:700;color:${p.stock === 0 ? "#dc2626" : "#64748b"};">${escHtml(stockText)}</span>
+                </div>
+                <div style="font-size:14.5px;font-weight:800;color:#0f172a;line-height:1.35;">${escHtml(p.name)}</div>
+                <div style="font-size:11.5px;color:#64748b;margin-top:4px;">Bảo hành: ${escHtml(p.warranty || "Theo gói")}</div>
+              </div>
+              <div>
+                <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px;">
+                  <div style="font-size:19px;font-weight:900;color:#059669;">${fmtVnd(sell)}</div>
+                  <button type="button" class="ghd-btn ghd-btn-primary ghd-btn-sm" data-ghd-buy="${escHtml(p.id)}">🛒 Mua Zalo</button>
+                </div>
+                ${showCost ? `
+                  <div class="ghd-admin-row">
+                    <span>Giá gốc: <strong>${fmtVnd(cost)}</strong></span>
+                    <span style="color:#0f766e;">Lời: <strong>+${fmtVnd(profit)}</strong></span>
+                  </div>
+                ` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("[data-ghd-buy]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const p = products.find(x => String(x.id) === String(btn.dataset.ghdBuy));
+            if (!p) return;
+            const sell = calcSellPrice(p.costVnd);
+            const msg = `Đặt mua Tài Khoản Số: ${p.name} - Giá bán: ${fmtVnd(sell)}`;
+            copyText(msg);
+            showToast(`Đã copy đơn "${p.name}" (${fmtVnd(sell)}) — mở Zalo ${ZALO_PHONE} để gửi!`);
+            try { window.open(`https://zalo.me/${ZALO_PHONE}`, "_blank", "noopener"); } catch (e) {}
+          });
+        });
+      }
+
+      async function copyText(txt) {
+        try { await navigator.clipboard.writeText(txt); } catch (e) {
+          const ta = document.createElement("textarea");
+          ta.value = txt; document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); } catch (err) {}
+          ta.remove();
+        }
+      }
+
+      async function callBotApi(pathStr) {
+        saveCfgFromInputs();
+        if (!cfg.token) throw new Error("Bạn chưa dán API Token vào ô bên trên!");
+        const p = pathStr.startsWith("/") ? pathStr : "/" + pathStr;
+        const target = cfg.baseUrl + p;
+        const url = cfg.proxyUrl ? `${cfg.proxyUrl}?url=${encodeURIComponent(target)}` : target;
+        const res = await fetch(url, {
+          method: "GET",
+          headers: {
+            "Authorization": "Bearer " + cfg.token,
+            "Accept": "application/json"
+          }
+        });
+        const txt = await res.text();
+        let json;
+        try { json = JSON.parse(txt); } catch {
+          throw new Error(`API trả về HTTP ${res.status} (không phải JSON): ${txt.slice(0, 120)}`);
+        }
+        if (!res.ok) {
+          throw new Error(json?.message || json?.error || `HTTP ${res.status}`);
+        }
+        return json;
+      }
+
+      function normalizeProducts(data) {
+        const arr = Array.isArray(data)
+          ? data
+          : (data?.products || data?.data?.products || data?.items || data?.data || data?.services || []);
+        if (!Array.isArray(arr) || !arr.length) return [];
+        return arr.map((it, idx) => {
+          const name = it.name || it.title || it.product_name || it.ten || `Sản phẩm #${idx + 1}`;
+          const cost = Number(it.price_vnd ?? it.price ?? it.gia ?? it.cost ?? it.amount ?? 0);
+          const stock = it.stock ?? it.quantity ?? it.ton_kho ?? it.available ?? null;
+          const cat = it.category_name || it.category || guessCategory(name);
+          return {
+            id: String(it.id ?? it.code ?? ("api_" + idx)),
+            name: String(name),
+            category: String(cat),
+            costVnd: Number.isFinite(cost) ? cost : 0,
+            stock: (stock === null || stock === undefined || stock === "") ? null : Number(stock),
+            warranty: String(it.warranty || it.bao_hanh || "Theo quy định nguồn"),
+            icon: guessIcon(cat, name)
+          };
+        });
+      }
+
+      // Bind events
+      document.getElementById("ghdSearch")?.addEventListener("input", renderGrid);
+      document.querySelectorAll("[data-ghd-cat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCat = btn.dataset.ghdCat;
+          document.querySelectorAll("[data-ghd-cat]").forEach(b => b.classList.toggle("active", b === btn));
+          renderGrid();
+        });
+      });
+
+      document.getElementById("ghdToggleCostBtn")?.addEventListener("click", () => {
+        showCost = !showCost;
+        const btn = document.getElementById("ghdToggleCostBtn");
+        if (btn) btn.textContent = showCost ? "🙈 Ẩn giá gốc (Chế độ khách)" : "👁️ Hiện giá gốc & lãi (Admin)";
+        renderGrid();
+      });
+
+      document.getElementById("ghdMarkupMode")?.addEventListener("change", () => {
+        const mode = document.getElementById("ghdMarkupMode").value;
+        const unit = document.getElementById("ghdMarkupUnit");
+        if (unit) unit.textContent = mode === "fixed" ? "VNĐ" : "%";
+      });
+
+      document.querySelectorAll("[data-ghd-preset]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const [mode, val] = btn.dataset.ghdPreset.split(":");
+          document.getElementById("ghdMarkupMode").value = mode;
+          document.getElementById("ghdMarkupValue").value = val;
+          saveCfgFromInputs();
+          setStatus(`✅ Đã áp dụng mức lời <strong>${mode === "fixed" ? "+" + fmtVnd(val) : "+" + val + "%"}</strong> và tính lại toàn bộ giá bán!`);
+        });
+      });
+
+      document.getElementById("ghdSaveBtn")?.addEventListener("click", () => {
+        saveCfgFromInputs();
+        setStatus("✅ Đã lưu cấu hình API & mức lời vào trình duyệt máy bạn (không lộ lên GitHub).");
+      });
+
+      document.getElementById("ghdResetSampleBtn")?.addEventListener("click", () => {
+        products = SAMPLE_PRODUCTS.slice();
+        try { localStorage.setItem(PRODS_KEY, JSON.stringify(products)); } catch (e) {}
+        renderGrid();
+        setStatus("🔄 Đã khôi phục 9 sản phẩm mẫu lấy từ ảnh bảng giá bot.");
+      });
+
+      document.getElementById("ghdCheckBalanceBtn")?.addEventListener("click", async () => {
+        setStatus("⏳ Đang kiểm tra số dư từ <code>" + escHtml(cfg.baseUrl + cfg.balancePath) + "</code>...");
+        try {
+          const data = await callBotApi(cfg.balancePath);
+          const bal = data?.balance ?? data?.data?.balance ?? data?.so_du ?? data?.money ?? JSON.stringify(data).slice(0, 120);
+          setStatus(`💰 Số dư hiện tại: <strong>${typeof bal === "number" ? fmtVnd(bal) : escHtml(bal)}</strong>`);
+        } catch (err) {
+          setStatus(`❌ Không check được số dư: ${escHtml(err.message)}. Nếu bị chặn CORS, hãy gắn link Cloudflare Worker ở ô Proxy bên trên hoặc kiểm tra lại đường dẫn trong mục "📘 Tài liệu API" của bot.`);
+        }
+      });
+
+      document.getElementById("ghdFetchProductsBtn")?.addEventListener("click", async () => {
+        setStatus("⏳ Đang tải danh sách sản phẩm từ API...");
+        try {
+          const data = await callBotApi(cfg.productsPath);
+          const parsed = normalizeProducts(data);
+          if (!parsed.length) {
+            setStatus("⚠️ API trả về dữ liệu nhưng không thấy mảng sản phẩm. Kiểm tra lại đường dẫn trong mục <strong>Tài liệu API</strong> của bot.");
+            return;
+          }
+          products = parsed;
+          try { localStorage.setItem(PRODS_KEY, JSON.stringify(products)); } catch (e) {}
+          renderGrid();
+          setStatus(`✅ Đã đồng bộ thành công <strong>${parsed.length} sản phẩm</strong> từ API nguồn và tự cộng lời theo cấu hình!`);
+        } catch (err) {
+          setStatus(`❌ Không tải được sản phẩm: ${escHtml(err.message)}. Nếu lỗi <em>Failed to fetch</em> (bị trình duyệt chặn CORS), bấm <strong>Copy code Worker giấu Token</strong> để tạo proxy Cloudflare miễn phí.`);
+        }
+      });
+
+      document.getElementById("ghdCopyWorkerBtn")?.addEventListener("click", () => {
+        const snippet = `// Cloudflare Worker proxy cho api.nam.qzz.io (để GIẤU TOKEN an toàn)
+// Vào Settings -> Variables -> Secret: đặt TRUM_TOKEN = token của bạn
+export default {
+  async fetch(req, env) {
+    const u = new URL(req.url);
+    const target = u.searchParams.get("url") || "https://api.nam.qzz.io/api/products";
+    if (!target.startsWith("https://api.nam.qzz.io")) {
+      return new Response("Forbidden", { status: 403 });
+    }
+    const r = await fetch(target, {
+      headers: { "Authorization": "Bearer " + env.TRUM_TOKEN, "Accept": "application/json" }
+    });
+    const body = await r.text();
+    return new Response(body, {
+      status: r.status,
+      headers: {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Headers": "Authorization, Content-Type"
+      }
+    });
+  }
+};`;
+        copyText(snippet);
+        setStatus("📋 Đã copy code Cloudflare Worker giấu Token! Dán vào Workers → đặt biến Secret <code>TRUM_TOKEN</code> là gọi an toàn 100%.");
+      });
+
+      syncInputs();
+      renderGrid();
+    })();
+  </script>
+
 </body>
 </html>
